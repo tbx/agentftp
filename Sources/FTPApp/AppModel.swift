@@ -14,13 +14,15 @@ final class AppModel {
     /// The double view: this Mac next to the server. Off until the user wants it, then remembered.
     var showsMac = UserDefaults.standard.bool(forKey: "doubleView") { didSet { UserDefaults.standard.set(showsMac, forKey: "doubleView") } }
     let mac = MacFolder()
+    /// Observed here, so that everything on screen is written anew.
+    var language = Language.choice { didSet { Language.choice = language } }
     var problem: String?
     private var browsers: [UUID: Browser] = [:]
     let transfers = TransferCenter()
 
     init() {
         do { servers = try Storage.loadServers() } catch {
-            problem = "Die Serverliste ist nicht lesbar: \(error.localizedDescription)"
+            problem = L("The server list cannot be read: \(error.localizedDescription)", "Die Serverliste ist nicht lesbar: \(error.localizedDescription)")
         }
     }
 
@@ -323,7 +325,7 @@ final class Browser {
 
     func makeFolder(_ name: String) async {
         let name = name.trimmingCharacters(in: .whitespaces).precomposedStringWithCanonicalMapping
-        guard RemotePath.isSafeName(name) else { problem = "Dieser Name geht nicht."; return }
+        guard RemotePath.isSafeName(name) else { problem = L("This name does not work.", "Dieser Name geht nicht."); return }
         let target = RemotePath.join(path, name)
         await changing { session in
             if try session.info(target) != nil { throw FTPError.exists(name) }
@@ -334,7 +336,7 @@ final class Browser {
     func rename(_ item: RemoteItem, to name: String) async {
         let name = name.trimmingCharacters(in: .whitespaces).precomposedStringWithCanonicalMapping
         guard name != item.name else { return }
-        guard RemotePath.isSafeName(name) else { problem = "Dieser Name geht nicht."; return }
+        guard RemotePath.isSafeName(name) else { problem = L("This name does not work.", "Dieser Name geht nicht."); return }
         let target = RemotePath.join(RemotePath.parent(item.path), name)
         await changing { try $0.move(item.path, to: target) }
     }
@@ -346,7 +348,7 @@ final class Browser {
 
     func showPreview(_ item: RemoteItem) async {
         guard item.kind != .folder else { return }
-        guard item.size < 200_000_000 else { problem = "Die Datei ist zu groß für eine Vorschau. Bitte herunterladen."; return }
+        guard item.size < 200_000_000 else { problem = L("The file is too big for a preview. Please download it.", "Die Datei ist zu groß für eine Vorschau. Bitte herunterladen."); return }
         isLoading = true
         defer { isLoading = false }
         let folder = FileManager.default.temporaryDirectory.appending(path: "ftp-tool-vorschau-\(UUID().uuidString)")

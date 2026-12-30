@@ -26,17 +26,17 @@ public final class AskPass {
     }
 
     init(password: String) throws {
-        guard !password.contains("\n") else { throw FTPError.local("Das Passwort enthält einen Zeilenumbruch.") }
+        guard !password.contains("\n") else { throw FTPError.local(L("The password contains a line break.", "Das Passwort enthält einen Zeilenumbruch.")) }
         folder = FileManager.default.temporaryDirectory.appending(path: "ftp-tool-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
                                                 attributes: [.posixPermissions: 0o700])
         let path = folder.appending(path: "p").path
-        guard mkfifo(path, 0o600) == 0 else { throw FTPError.local("Die Passwort-Übergabe an ssh ging nicht.") }
+        guard mkfifo(path, 0o600) == 0 else { throw FTPError.local(L("Could not pass the password to ssh.", "Die Passwort-Übergabe an ssh ging nicht.")) }
         descriptor = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC)
         // ssh may ask twice, once per sign-in method.
         let bytes = Array((password + "\n" + password + "\n").utf8)
         guard descriptor >= 0, write(descriptor, bytes, bytes.count) == bytes.count else {
-            throw FTPError.local("Die Passwort-Übergabe an ssh ging nicht.")
+            throw FTPError.local(L("Could not pass the password to ssh.", "Die Passwort-Übergabe an ssh ging nicht."))
         }
     }
 

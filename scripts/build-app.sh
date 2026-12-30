@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/<name>.app. Works without Xcode and without an Apple account.
+# Builds dist/<name>.app, or <folder>/<name>.app with: build-app.sh <folder>. Works without Xcode and without an Apple account.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 name=$(sed -n 's/.*static let name = "\(.*\)"/\1/p' Sources/FTPCore/Brand.swift)
@@ -14,7 +14,7 @@ trap 'rm -rf "$work"' EXIT
 app="$work/$name.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/$id"
-cp Resources/* "$app/Contents/Resources/"
+cp Resources/* LICENSE "$app/Contents/Resources/"
 swift scripts/icon.swift "$work/icon.iconset"
 iconutil -c icns "$work/icon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -28,22 +28,29 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$version</string>
 <key>CFBundleVersion</key><string>$(date +%Y%m%d%H%M)</string>
-<key>CFBundleDevelopmentRegion</key><string>de</string>
-<key>CFBundleLocalizations</key><array><string>de</string></array>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>Für Server in deinem eigenen Netzwerk.</string>
+<key>NSHumanReadableCopyright</key><string>© 2026 Tobias Leingruber. GNU GPL 3, without any warranty.</string>
+<key>NSLocalNetworkUsageDescription</key><string>For servers in your own network.</string>
 </dict></plist>
 PLIST
+mkdir "$app/Contents/Resources/en.lproj" "$app/Contents/Resources/de.lproj"
+echo '"NSLocalNetworkUsageDescription" = "For servers in your own network.";' > "$app/Contents/Resources/en.lproj/InfoPlist.strings"
+echo '"NSLocalNetworkUsageDescription" = "Für Server in deinem eigenen Netzwerk.";' > "$app/Contents/Resources/de.lproj/InfoPlist.strings"
 codesign --force --options runtime --sign - "$app"
 codesign --verify --strict "$app"
 
-mkdir -p dist
-if [ -e "dist/$name.app" ]; then
-    mkdir -p dist/_old
-    mv "dist/$name.app" "dist/_old/$name $(date +%Y-%m-%d_%H%M%S).app"
+out=${1:-dist}
+# Never swap the app under a running one: macOS would stop it, and a transfer with it.
+if pgrep -f "$PWD/$out/$name.app/Contents/MacOS/" > /dev/null; then echo "$out/$name.app is running. Quit it first or build into another folder."; exit 1; fi
+mkdir -p "$out"
+if [ -e "$out/$name.app" ]; then
+    mkdir -p "$out/_old"
+    mv "$out/$name.app" "$out/_old/$name $(date +%Y-%m-%d_%H%M%S).app"
 fi
-cp -R "$app" dist/
-echo "Fertig: dist/$name.app"
+cp -R "$app" "$out/"
+echo "Done: $out/$name.app"

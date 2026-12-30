@@ -42,8 +42,8 @@ extension ServerColor {
 
     var title: String {
         switch self {
-        case .green: "Grün"; case .blue: "Blau"; case .orange: "Orange"
-        case .pink: "Beere"; case .teal: "Petrol"; case .violet: "Violett"
+        case .green: L("Green", "Grün"); case .blue: L("Blue", "Blau"); case .orange: "Orange"
+        case .pink: L("Berry", "Beere"); case .teal: L("Teal", "Petrol"); case .violet: L("Violet", "Violett")
         }
     }
 }
@@ -175,7 +175,7 @@ struct ProgressLine: View {
             Capsule().fill(Ink.green).frame(width: max(4, space.size.width * min(1, value)))
         }
         .frame(height: 4)
-        .accessibilityElement().accessibilityLabel("Fortschritt").accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
+        .accessibilityElement().accessibilityLabel(L("Progress", "Fortschritt")).accessibilityValue(Text(value, format: .percent.precision(.fractionLength(0))))
     }
 }
 
@@ -202,14 +202,14 @@ struct Notice<Actions: View>: View {
 }
 
 struct DropFrame: View {
-    var title = "Loslassen zum Hochladen"
+    var title = L("Drop to upload", "Loslassen zum Hochladen")
     let folder: String
 
     var body: some View {
         VStack(spacing: 10) {
             Mark().fill(Ink.green).frame(width: 54, height: 48).padding(.bottom, 6)
             Text(title).display(26)
-            Text("nach „\(folder)“").font(.system(size: 13)).foregroundStyle(Ink.dim)
+            Text(L("to “\(folder)”", "nach „\(folder)“")).font(.system(size: 13)).foregroundStyle(Ink.dim)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Ink.back.opacity(0.96))

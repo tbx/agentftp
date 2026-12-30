@@ -17,7 +17,11 @@ public enum Storage {
 
     static var serversFile: URL { folder.appending(path: "servers.json") }
     static var knownHostsFile: URL { folder.appending(path: "known_hosts") }
-    public static var claudeLog: URL { folder.appending(path: "claude-protokoll.txt") }
+    public static var claudeLog: URL {
+        // The name before version 0.3.0. A log that has begun there goes on there.
+        let old = folder.appending(path: "claude-protokoll.txt")
+        return FileManager.default.fileExists(atPath: old.path) ? old : folder.appending(path: "claude-log.txt")
+    }
 
     public static func loadServers() throws -> [Server] {
         guard FileManager.default.fileExists(atPath: serversFile.path) else { return [] }
@@ -79,7 +83,7 @@ public enum Passwords {
     }
 
     private static func failure(_ status: OSStatus) -> FTPError {
-        .local("Schlüsselbund: \(SecCopyErrorMessageString(status, nil) as String? ?? "Fehler \(status)")")
+        .local(L("Keychain: ", "Schlüsselbund: ") + "\(SecCopyErrorMessageString(status, nil) as String? ?? L("Error \(status)", "Fehler \(status)"))")
     }
 }
 
@@ -127,6 +131,6 @@ public enum KnownHosts {
         for prefix in ["ssh-ed25519", "ecdsa", "ssh-rsa"] {
             if let key = keys.first(where: { $0.type.hasPrefix(prefix) }) { return key }
         }
-        throw FTPError.connection("Der Server hat keinen Schlüssel geschickt.")
+        throw FTPError.connection(L("The server did not send a key.", "Der Server hat keinen Schlüssel geschickt."))
     }
 }

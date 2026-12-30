@@ -27,18 +27,18 @@ final class TransferItem: Identifiable {
 
     var detail: String {
         switch state {
-        case .waiting: return "Wartet"
+        case .waiting: return L("Waiting", "Wartet")
         case .running:
-            if progress.isReconnecting { return "Verbindung unterbrochen, neuer Versuch läuft" }
-            guard progress.filesTotal > 0 else { return "Wird vorbereitet" }
+            if progress.isReconnecting { return L("Connection lost, trying again", "Verbindung unterbrochen, neuer Versuch läuft") }
+            guard progress.filesTotal > 0 else { return L("Preparing", "Wird vorbereitet") }
             let size = progress.bytesTotal > 0
-                ? "\(progress.bytesDone.formatted(.byteCount(style: .file))) von \(progress.bytesTotal.formatted(.byteCount(style: .file)))" : ""
-            return (progress.filesTotal > 1 ? "\(progress.filesDone) von \(progress.filesTotal) Dateien, " : "") + size
+                ? "\(progress.bytesDone.formatted(.byteCount(style: .file))) \(L("of", "von")) \(progress.bytesTotal.formatted(.byteCount(style: .file)))" : ""
+            return (progress.filesTotal > 1 ? L("\(progress.filesDone) of \(progress.filesTotal) files, ", "\(progress.filesDone) von \(progress.filesTotal) Dateien, ") : "") + size
         case .done:
-            var parts = [isUpload ? "Hochgeladen" : "Geladen"]
-            if skipped > 0 { parts.append("\(skipped) übersprungen") }
+            var parts = [isUpload ? L("Uploaded", "Hochgeladen") : L("Downloaded", "Geladen")]
+            if skipped > 0 { parts.append(L("\(skipped) skipped", "\(skipped) übersprungen")) }
             return parts.joined(separator: ", ")
-        case .cancelled: return "Abgebrochen"
+        case .cancelled: return L("Cancelled", "Abgebrochen")
         case .failed(let why): return why
         }
     }
@@ -63,7 +63,7 @@ final class TransferCenter {
     func clearFinished() { items.removeAll { !$0.isActive } }
 
     func upload(_ upload: Browser.Upload, _ rule: ConflictRule, for browser: Browser) {
-        let title = upload.urls.count == 1 ? upload.urls[0].lastPathComponent : "\(upload.urls.count) Objekte"
+        let title = upload.urls.count == 1 ? upload.urls[0].lastPathComponent : L("\(upload.urls.count) items", "\(upload.urls.count) Objekte")
         let item = add(title, isUpload: true, browser)
         Task {
             await run(item, browser) { session, isCancelled, report in
@@ -76,7 +76,7 @@ final class TransferCenter {
     }
 
     func download(_ list: [RemoteItem], to folder: URL, for browser: Browser) {
-        let item = add(list.count == 1 ? list[0].name : "\(list.count) Objekte", isUpload: false, browser)
+        let item = add(list.count == 1 ? list[0].name : L("\(list.count) items", "\(list.count) Objekte"), isUpload: false, browser)
         Task {
             await run(item, browser) { session, isCancelled, report in
                 let transfer = Transfer(session: session, rule: .keepBoth, isCancelled: isCancelled, report: report)
@@ -141,7 +141,7 @@ final class TransferCenter {
             if outcome.error == .cancelled { item.state = .cancelled }
             else if let error = outcome.error { item.state = .failed(error.localizedDescription) }
             else if let first = outcome.failures.first {
-                item.state = .failed(outcome.failures.count == 1 ? first : "\(outcome.failures.count) Dateien gingen nicht. \(first)")
+                item.state = .failed(outcome.failures.count == 1 ? first : L("\(outcome.failures.count) files did not work. \(first)", "\(outcome.failures.count) Dateien gingen nicht. \(first)"))
             } else { item.state = .done }
             if outcome.error?.breaksSession == true { lane.drop() }
         } catch {

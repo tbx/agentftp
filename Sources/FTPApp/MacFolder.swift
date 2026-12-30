@@ -10,7 +10,7 @@ final class MacFolder {
     /// Pictures of the app must not show the folders of whoever takes them.
     static let home: URL = {
         #if DEBUG
-        if let pictures = ProcessInfo.processInfo.environment["FTPTOOL_SNAP"] { return URL(fileURLWithPath: pictures + "/Bilder") }
+        if let pictures = ProcessInfo.processInfo.environment["FTPTOOL_SNAP"] { return URL(fileURLWithPath: pictures + L("/Pictures", "/Bilder")) }
         #endif
         return FileManager.default.homeDirectoryForCurrentUser
     }()
@@ -119,16 +119,16 @@ struct MacPane: View {
                     .padding(.horizontal, 6).padding(.vertical, 5)
                     .overlay {
                         if let why = mac.unreadable {
-                            Notice(symbol: "lock", title: "Nicht lesbar", text: why) {}.allowsHitTesting(false)
+                            Notice(symbol: "lock", title: L("Cannot be read", "Nicht lesbar"), text: why) {}.allowsHitTesting(false)
                         } else if mac.items.isEmpty && !mac.isLoading {
-                            Notice(symbol: "folder", title: "Dieser Ordner ist leer", text: "Ziehe Dateien vom Server hierher.") {}.allowsHitTesting(false)
+                            Notice(symbol: "folder", title: L("This folder is empty", "Dieser Ordner ist leer"), text: L("Drag files from the server here.", "Ziehe Dateien vom Server hierher.")) {}.allowsHitTesting(false)
                         }
                     }
             }
             .card()
         }
         .padding(.leading, 24).padding(.trailing, 12).padding(.top, 6).padding(.bottom, 20)
-        .overlay { if mac.isDropTarget { DropFrame(title: "Loslassen zum Laden", folder: MacFolder.name(mac.folder)).transition(.opacity) } }
+        .overlay { if mac.isDropTarget { DropFrame(title: L("Drop to download", "Loslassen zum Laden"), folder: MacFolder.name(mac.folder)).transition(.opacity) } }
         .animation(.easeOut(duration: 0.12), value: mac.isDropTarget)
         .quickLookPreview($mac.preview)
         .fileImporter(isPresented: $picksFolder, allowedContentTypes: [.folder]) { if case .success(let url) = $0 { Task { await mac.go(to: url) } } }
@@ -138,16 +138,15 @@ struct MacPane: View {
     private func upload(_ items: [RemoteItem]) { Task { await browser.upload(items.map { URL(fileURLWithPath: $0.path) }) } }
 
     private var counts: String {
-        if !mac.selection.isEmpty { return "\(mac.selection.count) ausgewählt" }
-        let folders = mac.items.filter(\.opensAsFolder).count, files = mac.items.count - folders
-        return (folders > 0 ? "\(folders) Ordner, " : "") + "\(files) \(files == 1 ? "Datei" : "Dateien")"
+        if !mac.selection.isEmpty { return L("\(mac.selection.count) selected", "\(mac.selection.count) ausgewählt") }
+        return L(mac.items.count, ("item", "items"), ("Objekt", "Objekte"))
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 4) {
-                Button("Zurück", systemImage: "chevron.left") { Task { await mac.back() } }
-                    .buttonStyle(IconButton(size: 26)).disabled(!mac.canGoBack).help("Zurück").padding(.leading, -8)
+                Button(L("Back", "Zurück"), systemImage: "chevron.left") { Task { await mac.back() } }
+                    .buttonStyle(IconButton(size: 26)).disabled(!mac.canGoBack).help(L("Back", "Zurück")).padding(.leading, -8)
                 PathBar(steps: mac.steps) { path in Task { await mac.go(to: URL(fileURLWithPath: path)) } }
             }
             HStack(alignment: .bottom, spacing: 8) {
@@ -155,24 +154,24 @@ struct MacPane: View {
                     Text(MacFolder.name(mac.folder)).display(32).lineLimit(1).minimumScaleFactor(0.6).truncationMode(.middle).frame(height: 40)
                     HStack(spacing: 6) {
                         Image(systemName: "laptopcomputer").font(.system(size: 11)).foregroundStyle(Ink.greenText)
-                        Text("Dieser Mac  ·  " + counts).lineLimit(1)
+                        Text(L("This Mac  ·  ", "Dieser Mac  ·  ") + counts).lineLimit(1)
                     }
                     .font(.system(size: 13)).foregroundStyle(Ink.dim)
                 }
                 Spacer(minLength: 8)
                 Menu {
-                    place("Schreibtisch", "menubar.dock.rectangle", .desktopDirectory)
-                    place("Dokumente", "doc", .documentsDirectory)
+                    place(L("Desktop", "Schreibtisch"), "menubar.dock.rectangle", .desktopDirectory)
+                    place(L("Documents", "Dokumente"), "doc", .documentsDirectory)
                     place("Downloads", "arrow.down.circle", .downloadsDirectory)
-                    place("Bilder", "photo", .picturesDirectory)
-                    place("Privat", "house", .homeDirectory)
+                    place(L("Pictures", "Bilder"), "photo", .picturesDirectory)
+                    place(L("Home", "Privat"), "house", .homeDirectory)
                     Divider()
-                    Button("Anderer Ordner …", systemImage: "folder") { picksFolder = true }
-                    Toggle("Versteckte Dateien zeigen", isOn: $mac.showsHidden)
-                } label: { Label("Ort wählen", systemImage: "folder") }
-                    .menuStyle(.button).menuIndicator(.hidden).buttonStyle(IconButton()).fixedSize().help("Ort auf diesem Mac wählen")
-                Button { upload(mac.selected) } label: { Label("Hochladen", systemImage: "arrow.right") }
-                    .buttonStyle(FlatButton(isMain: true)).fixedSize().disabled(mac.selection.isEmpty).help("Auswahl in den Ordner rechts hochladen")
+                    Button(L("Other folder …", "Anderer Ordner …"), systemImage: "folder") { picksFolder = true }
+                    Toggle(L("Show hidden files", "Versteckte Dateien zeigen"), isOn: $mac.showsHidden)
+                } label: { Label(L("Choose place", "Ort wählen"), systemImage: "folder") }
+                    .menuStyle(.button).menuIndicator(.hidden).buttonStyle(IconButton()).fixedSize().help(L("Choose a place on this Mac", "Ort auf diesem Mac wählen"))
+                Button { upload(mac.selected) } label: { Label(L("Upload", "Hochladen"), systemImage: "arrow.right") }
+                    .buttonStyle(FlatButton(isMain: true)).fixedSize().disabled(mac.selection.isEmpty).help(L("Upload the selection to the folder on the right", "Auswahl in den Ordner rechts hochladen"))
             }
         }
     }
@@ -193,7 +192,7 @@ private struct MacTable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let c = context.coordinator
-        let (scroll, table) = KeyTable.make("Dateien auf diesem Mac")
+        let (scroll, table) = KeyTable.make(L("Files on this Mac", "Dateien auf diesem Mac"))
         table.dataSource = c
         table.delegate = c
         table.target = c
@@ -272,10 +271,10 @@ private struct MacTable: NSViewRepresentable {
             if !table.selectedRowIndexes.contains(table.clickedRow) { table.selectRowIndexes([table.clickedRow], byExtendingSelection: false) }
             let chosen = table.selectedRowIndexes.map { rows[$0] }, mac = mac, upload = upload
             if chosen.count == 1 {
-                menu.addItem(ActionItem(title: chosen[0].opensAsFolder ? "Öffnen" : "Vorschau", symbol: chosen[0].opensAsFolder ? "folder" : "eye") { Task { await mac.open(chosen[0]) } })
+                menu.addItem(ActionItem(title: chosen[0].opensAsFolder ? L("Open", "Öffnen") : L("Preview", "Vorschau"), symbol: chosen[0].opensAsFolder ? "folder" : "eye") { Task { await mac.open(chosen[0]) } })
             }
-            menu.addItem(ActionItem(title: "Hochladen", symbol: "arrow.right.circle") { upload(chosen) })
-            menu.addItem(ActionItem(title: "Im Finder zeigen", symbol: "magnifyingglass") {
+            menu.addItem(ActionItem(title: L("Upload", "Hochladen"), symbol: "arrow.right.circle") { upload(chosen) })
+            menu.addItem(ActionItem(title: L("Show in Finder", "Im Finder zeigen"), symbol: "magnifyingglass") {
                 NSWorkspace.shared.activateFileViewerSelecting(chosen.map { URL(fileURLWithPath: $0.path) })
             })
         }

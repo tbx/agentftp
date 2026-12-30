@@ -42,10 +42,10 @@ public enum Sessions {
         let host = server.host
         let badHost = host.isEmpty || host.hasPrefix("-")
             || host.unicodeScalars.contains { !(CharacterSet.alphanumerics.contains($0) || ".-_:".unicodeScalars.contains($0)) }
-        guard !badHost else { throw FTPError.local("Die Server-Adresse ist ungültig.") }
-        guard (1...65535).contains(server.port) else { throw FTPError.local("Der Port ist ungültig.") }
+        guard !badHost else { throw FTPError.local(L("The server address is not valid.", "Die Server-Adresse ist ungültig.")) }
+        guard (1...65535).contains(server.port) else { throw FTPError.local(L("The port is not valid.", "Der Port ist ungültig.")) }
         guard !server.user.unicodeScalars.contains(where: { $0.value < 32 }), !server.user.hasPrefix("-") else {
-            throw FTPError.local("Der Benutzername ist ungültig.")
+            throw FTPError.local(L("The user name is not valid.", "Der Benutzername ist ungültig."))
         }
         return server.proto == .sftp
             ? SFTPSession(server: server, password: password)

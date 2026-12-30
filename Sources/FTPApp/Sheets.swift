@@ -13,17 +13,17 @@ struct ServerEditor: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(isNew ? "Neuer Server" : "Server bearbeiten").display(24).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 22)
+            Text(isNew ? L("New server", "Neuer Server") : L("Edit server", "Server bearbeiten")).display(24).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 24).padding(.top, 22)
             Form {
                 Section {
-                    TextField("Name", text: $server.name, prompt: Text("z. B. Meine Website"))
-                    Picker("Verbindung", selection: $server.proto) {
+                    TextField("Name", text: $server.name, prompt: Text(L("e.g. My Website", "z. B. Meine Website")))
+                    Picker(L("Connection", "Verbindung"), selection: $server.proto) {
                         ForEach(TransferProtocol.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     .onChange(of: server.proto) { old, new in if server.port == old.defaultPort { server.port = new.defaultPort } }
-                    TextField("Adresse", text: $server.host, prompt: Text("Server laut Anbieter")).onChange(of: server.host) { _, text in readAddress(text) }
+                    TextField(L("Address", "Adresse"), text: $server.host, prompt: Text(L("Server name from your web host", "Server laut Anbieter"))).onChange(of: server.host) { _, text in readAddress(text) }
                     TextField("Port", value: $server.port, format: .number.grouping(.never))
-                    LabeledContent("Farbe") {
+                    LabeledContent(L("Color", "Farbe")) {
                         HStack(spacing: 8) {
                             ForEach(ServerColor.allCases, id: \.self) { color in
                                 Button { server.color = color } label: {
@@ -35,47 +35,47 @@ struct ServerEditor: View {
                         }
                     }
                     if server.proto == .ftp {
-                        Label("Passwort und Dateien sind unterwegs lesbar. Nimm SFTP oder FTPS, wenn dein Anbieter das kann.", systemImage: "lock.open")
+                        Label(L("Password and files can be read on the way. Use SFTP or FTPS if your web host offers it.", "Passwort und Dateien sind unterwegs lesbar. Nimm SFTP oder FTPS, wenn dein Anbieter das kann."), systemImage: "lock.open")
                             .foregroundStyle(.orange).font(.callout)
                     }
                 }
                 Section {
-                    TextField("Benutzer", text: $server.user)
-                    SecureField(server.keyPath.isEmpty ? "Passwort" : "Passphrase", text: $password, prompt: Text(isNew ? "Kommt in den Schlüsselbund" : "Unverändert"))
+                    TextField(L("User", "Benutzer"), text: $server.user)
+                    SecureField(server.keyPath.isEmpty ? L("Password", "Passwort") : "Passphrase", text: $password, prompt: Text(isNew ? L("Goes into the keychain", "Kommt in den Schlüsselbund") : L("Unchanged", "Unverändert")))
                     if server.proto == .sftp {
-                        LabeledContent("Schlüsseldatei") {
+                        LabeledContent(L("Key file", "Schlüsseldatei")) {
                             HStack {
-                                Text(server.keyPath.isEmpty ? "Keine" : (server.keyPath as NSString).lastPathComponent).foregroundStyle(.secondary)
-                                if !server.keyPath.isEmpty { Button("Entfernen") { server.keyPath = "" } }
-                                Button("Wählen …") { picksKey = true }
+                                Text(server.keyPath.isEmpty ? L("None", "Keine") : (server.keyPath as NSString).lastPathComponent).foregroundStyle(.secondary)
+                                if !server.keyPath.isEmpty { Button(L("Remove", "Entfernen")) { server.keyPath = "" } }
+                                Button(L("Choose …", "Wählen …")) { picksKey = true }
                             }
                         }
                     }
-                    TextField("Startordner", text: $server.startPath, prompt: Text("Vom Server vorgegeben"))
+                    TextField(L("Start folder", "Startordner"), text: $server.startPath, prompt: Text(L("Set by the server", "Vom Server vorgegeben")))
                 } footer: {
-                    Text("Strato und IONOS: SFTP mit Port 22. Adresse und Benutzer stehen im Kundenbereich unter „SFTP & SSH“.")
+                    Text(L("Strato and IONOS: SFTP with port 22. Address and user are in the customer area under “SFTP & SSH”.", "Strato und IONOS: SFTP mit Port 22. Adresse und Benutzer stehen im Kundenbereich unter „SFTP & SSH“."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
-                    Picker("Claude darf", selection: $server.claude) {
+                    Picker(L("Claude may", "Claude darf"), selection: $server.claude) {
                         ForEach(ClaudeAccess.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                 } footer: {
-                    Text("Gilt, sobald Claude mit \(Brand.name) verbunden ist. Das Passwort sieht Claude nie.").font(.caption).foregroundStyle(.secondary)
+                    Text(L("Applies once Claude is connected to \(Brand.name). Claude never sees the password.", "Gilt, sobald Claude mit \(Brand.name) verbunden ist. Das Passwort sieht Claude nie.")).font(.caption).foregroundStyle(.secondary)
                 }
                 if !isNew {
                     Section {
-                        Toggle("Gemerkten Schlüssel und Zertifikat vergessen", isOn: $forgetsKey)
+                        Toggle(L("Forget saved key and certificate", "Gemerkten Schlüssel und Zertifikat vergessen"), isOn: $forgetsKey)
                     } footer: {
-                        Text("Nur nötig, wenn \(Brand.name) meldet, dass sich der Server geändert hat. Beim nächsten Verbinden fragt \(Brand.name) neu.").font(.caption).foregroundStyle(.secondary)
+                        Text(L("Only needed if \(Brand.name) says the server has changed. \(Brand.name) asks again the next time you connect.", "Nur nötig, wenn \(Brand.name) meldet, dass sich der Server geändert hat. Beim nächsten Verbinden fragt \(Brand.name) neu.")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
             .formStyle(.grouped).scrollContentBackground(.hidden)
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
-                Button(isNew ? "Anlegen" : "Sichern", action: save).buttonStyle(FlatButton(isMain: true)).keyboardShortcut(.defaultAction)
+                Button(L("Cancel", "Abbrechen"), role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
+                Button(isNew ? L("Create", "Anlegen") : L("Save", "Sichern"), action: save).buttonStyle(FlatButton(isMain: true)).keyboardShortcut(.defaultAction)
                     .disabled(server.host.isEmpty || !(1...65535).contains(server.port))
             }
             .padding(16)
@@ -125,33 +125,33 @@ struct ClaudeHelp: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Mit Claude verbinden").display(24)
-            Text("Danach sagst du Claude einfach, was es tun soll, zum Beispiel: „Lade den Ordner Sommerfest auf meine Website.“ Vor jedem Hochladen fragt es dich, ob Server und Ordner stimmen.")
+            Text(L("Connect to Claude", "Mit Claude verbinden")).display(24)
+            Text(L("Then just tell Claude what to do, for example: “Upload the summer-party folder to my website.” Before every upload it asks you whether server and folder are right.", "Danach sagst du Claude einfach, was es tun soll, zum Beispiel: „Lade den Ordner Sommerfest auf meine Website.“ Vor jedem Hochladen fragt es dich, ob Server und Ordner stimmen."))
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 12) {
-                step(1, "Klick auf den Knopf. Claude öffnet sich und fragt, ob du \(Brand.name) installieren willst.")
-                step(2, "Bestätige dort die Installation.")
-                step(3, "Stell bei jedem Server ein, was Claude darf. Neue Server sind gesperrt.")
+                step(1, L("Click the button. Claude opens and asks whether you want to install \(Brand.name).", "Klick auf den Knopf. Claude öffnet sich und fragt, ob du \(Brand.name) installieren willst."))
+                step(2, L("Confirm the installation there.", "Bestätige dort die Installation."))
+                step(3, L("Set what Claude may do on each server. New servers are locked.", "Stell bei jedem Server ein, was Claude darf. Neue Server sind gesperrt."))
                 HStack(spacing: 12) {
-                    Button(wasSent ? "Noch einmal öffnen" : "In Claude installieren", systemImage: "sparkles", action: install)
+                    Button(wasSent ? L("Open again", "Noch einmal öffnen") : L("Install in Claude", "In Claude installieren"), systemImage: "sparkles", action: install)
                         .buttonStyle(FlatButton(isMain: !wasSent)).disabled(claudeApp == nil)
-                    if claudeApp == nil { Text("Die Claude-App ist auf diesem Mac nicht installiert.").font(.callout).foregroundStyle(Ink.dim) }
-                    else if wasSent { Text("Weiter geht es in der Claude-App.").font(.callout).foregroundStyle(Ink.dim) }
+                    if claudeApp == nil { Text(L("The Claude app is not installed on this Mac.", "Die Claude-App ist auf diesem Mac nicht installiert.")).font(.callout).foregroundStyle(Ink.dim) }
+                    else if wasSent { Text(L("Continue in the Claude app.", "Weiter geht es in der Claude-App.")).font(.callout).foregroundStyle(Ink.dim) }
                 }
                 .padding(.top, 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(16).card()
             Button { showsTerminal.toggle() } label: {
-                Label("Für Claude Code im Terminal", systemImage: showsTerminal ? "chevron.down" : "chevron.right").font(.callout).foregroundStyle(Ink.dim).contentShape(.rect)
+                Label(L("For Claude Code in the terminal", "Für Claude Code im Terminal"), systemImage: showsTerminal ? "chevron.down" : "chevron.right").font(.callout).foregroundStyle(Ink.dim).contentShape(.rect)
             }
             .buttonStyle(.plain)
-            if showsTerminal { Snippet(title: "Einmal im Terminal ausführen", text: command) }
+            if showsTerminal { Snippet(title: L("Run once in the terminal", "Einmal im Terminal ausführen"), text: command) }
             HStack {
                 if FileManager.default.fileExists(atPath: Storage.claudeLog.path) {
-                    Button("Protokoll zeigen") { NSWorkspace.shared.open(Storage.claudeLog) }.buttonStyle(FlatButton())
+                    Button(L("Show log", "Protokoll zeigen")) { NSWorkspace.shared.open(Storage.claudeLog) }.buttonStyle(FlatButton())
                 }
                 Spacer()
-                Button("Fertig") { dismiss() }.buttonStyle(FlatButton(isMain: wasSent)).keyboardShortcut(.cancelAction)
+                Button(L("Done", "Fertig")) { dismiss() }.buttonStyle(FlatButton(isMain: wasSent)).keyboardShortcut(.cancelAction)
             }
         }
         .padding(22)
@@ -169,7 +169,7 @@ struct ClaudeHelp: View {
     private func install() {
         guard let claudeApp else { return }
         guard !ClaudeExtension.isTemporaryPlace(program) else {
-            problem = "Zieh \(Brand.name) zuerst in den Ordner „Programme“ und öffne es von dort. Sonst findet Claude es später nicht mehr."
+            problem = L("First drag \(Brand.name) into the Applications folder and open it from there. Otherwise Claude will not find it later.", "Zieh \(Brand.name) zuerst in den Ordner „Programme“ und öffne es von dort. Sonst findet Claude es später nicht mehr.")
             return
         }
         do {
@@ -200,7 +200,7 @@ struct ClaudeHelp: View {
                 HStack {
                     Text(title).font(.callout.weight(.medium))
                     Spacer()
-                    Button(copied ? "Kopiert" : "Kopieren", systemImage: copied ? "checkmark" : "doc.on.doc") {
+                    Button(copied ? L("Copied", "Kopiert") : L("Copy", "Kopieren"), systemImage: copied ? "checkmark" : "doc.on.doc") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(text, forType: .string)
                         copied = true

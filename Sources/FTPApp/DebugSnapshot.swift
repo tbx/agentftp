@@ -26,7 +26,7 @@ enum DebugSnapshot {
             app.selection = app.servers.first { $0.user.isEmpty && !$0.host.hasSuffix(".invalid") }?.id
             await snap("1-root")
             guard let browser = app.browser else { exit(1) }
-            await browser.go(to: "/bilder")
+            await browser.go(to: L("/images", "/bilder"))
             browser.selection = Set(browser.items.filter { $0.kind == .file }.prefix(2).map(\.id))
             await snap("2-folder")
             if let window = NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain }), let root = window.contentView?.superview {
@@ -51,11 +51,11 @@ enum DebugSnapshot {
                 let field = window.firstResponder is NSTextView
                 await click(268, 71)
                 let went = browser.path == "/"
-                if went { await browser.go(to: "/bilder"); browser.selection = Set(browser.items.filter { $0.kind == .file }.prefix(2).map(\.id)) }
+                if went { await browser.go(to: L("/images", "/bilder")); browser.selection = Set(browser.items.filter { $0.kind == .file }.prefix(2).map(\.id)) }
                 try? "double view button: \(double), new folder button: \(control), search field: \(field), back button: \(went), close button: \(root.hitTest(NSPoint(x: 26, y: root.bounds.height - 26)) === window.standardWindowButton(.closeButton))\n"
                     .write(toFile: folder + "/clicks.txt", atomically: true, encoding: .utf8)
             }
-            let file = FileManager.default.temporaryDirectory.appending(path: "Strand.jpg")
+            let file = FileManager.default.temporaryDirectory.appending(path: L("beach.jpg", "Strand.jpg"))
             try? Data(count: 4_000_000).write(to: file)
             await browser.upload([file])
             await snap("3-uploaded")
@@ -63,7 +63,7 @@ enum DebugSnapshot {
             await snap("4-conflict")
             if let pending = browser.pendingUpload { browser.pendingUpload = nil; browser.start(pending, .keepBoth) }
             await snap("5-both")
-            let film = FileManager.default.temporaryDirectory.appending(path: "Sommerfest.mov")
+            let film = FileManager.default.temporaryDirectory.appending(path: L("summer-party.mov", "Sommerfest.mov"))
             FileManager.default.createFile(atPath: film.path, contents: nil)
             truncate(film.path, 1_480_000_000)
             app.transfers.clearFinished()
@@ -77,37 +77,55 @@ enum DebugSnapshot {
             await snap("6-drop")
             browser.isDropTarget = false
             // Double view: up and down between a folder on this Mac and the server.
-            let here = URL(fileURLWithPath: folder + "/Bilder/Fotos Sommerfest")
-            try? FileManager.default.createDirectory(at: here.appending(path: "Auswahl"), withIntermediateDirectories: true)
-            for i in 1...9 { try? Data(count: 2_000_000 + i * 310_000).write(to: here.appending(path: "Fest_0\(i).jpg")) }
+            let here = URL(fileURLWithPath: MacFolder.home.path + L("/Summer party", "/Fotos Sommerfest"))
+            try? FileManager.default.createDirectory(at: here.appending(path: L("Best of", "Auswahl")), withIntermediateDirectories: true)
+            for i in 1...9 { try? Data(count: 2_000_000 + i * 310_000).write(to: here.appending(path: "Party_0\(i).jpg")) }
             for name in [".DS_Store", ".htaccess"] { try? Data("x".utf8).write(to: here.appending(path: name)) }
             browser.selection = []
             app.showsMac = true
             await app.mac.go(to: here)
-            app.mac.selection = [here.path + "/Fest_01.jpg", here.path + "/Fest_02.jpg"]
+            app.mac.selection = [here.path + "/Party_01.jpg", here.path + "/Party_02.jpg"]
             await snap("13-double")
             print("DOUBLE hidden files right:", app.mac.items.contains { $0.name == ".htaccess" } && !app.mac.items.contains { $0.name == ".DS_Store" })
             await browser.upload(app.mac.selected.map { URL(fileURLWithPath: $0.path) })
             try? await Task.sleep(for: .seconds(1.5))
-            print("DOUBLE uploaded:", browser.items.filter { $0.name.hasPrefix("Fest_0") }.count == 2)
+            print("DOUBLE uploaded:", browser.items.filter { $0.name.hasPrefix("Party_0") }.count == 2)
             let lists = tables(NSApp.windows.first { $0.isVisible && $0.canBecomeMain }?.contentView?.superview)
-            if lists.count == 2, let left = lists.first(where: { $0.accessibilityLabel() == "Dateien auf diesem Mac" }), let right = lists.first(where: { $0 !== left }) {
-                right.dragged = browser.items.filter { $0.name == "titel.jpg" || $0.name == "Fest_01.jpg" }
-                let drag = FakeDrag(NSPasteboard(name: .init("ftp-tool-test")), from: right)
-                let own = FakeDrag(NSPasteboard(name: .init("ftp-tool-test")), from: left)
+            if lists.count == 2, let left = lists.first(where: { $0.accessibilityLabel() == L("Files on this Mac", "Dateien auf diesem Mac") }), let right = lists.first(where: { $0 !== left }) {
+                right.dragged = browser.items.filter { $0.name == L("cover.jpg", "titel.jpg") || $0.name == "Party_01.jpg" }
+                let drag = FakeDrag(NSPasteboard(name: .init("ftp-tool-test-\(getpid())")), from: right)
+                let own = FakeDrag(NSPasteboard(name: .init("ftp-tool-test-\(getpid())")), from: left)
                 print("DOUBLE drop:", left.dataSource?.tableView?(left, validateDrop: drag, proposedRow: -1, proposedDropOperation: .on) == .copy,
                       left.dataSource?.tableView?(left, acceptDrop: drag, row: -1, dropOperation: .on) == true,
                       "own files refused:", left.dataSource?.tableView?(left, validateDrop: own, proposedRow: -1, proposedDropOperation: .on) == [])
                 try? await Task.sleep(for: .seconds(2))
                 // The list on the left has to notice the new files by itself, and nothing gets overwritten.
-                print("DOUBLE downloaded:", app.mac.items.filter { $0.name == "titel.jpg" || $0.name.hasPrefix("Fest_01") }.map { "\($0.name) \($0.size)" })
+                print("DOUBLE downloaded:", app.mac.items.filter { $0.name == L("cover.jpg", "titel.jpg") || $0.name.hasPrefix("Party_01") }.map { "\($0.name) \($0.size)" })
             } else { print("DOUBLE no tables", lists.count) }
-            await app.mac.go(to: here.appending(path: "Auswahl"))
+            await app.mac.go(to: here.appending(path: L("Best of", "Auswahl")))
             await app.mac.back()
             print("DOUBLE back:", app.mac.folder.path == here.path, app.mac.steps.map(\.name).suffix(1))
             await snap("14-double-after")
+            // The language changes while the app runs, and the connection stays.
+            let asked = Language.test
+            Language.test = nil
+            for (language, word) in [(Language.de, "Hochladen"), (.en, "Upload")] {
+                app.language = language
+                await snap("15-switched-\(language.rawValue)")
+                let menu = NSApp.mainMenu?.items.first?.submenu
+                if let menu {
+                    menu.delegate?.menuWillOpen?(menu)
+                    menu.delegate?.menuNeedsUpdate?(menu)
+                    menu.update()
+                    try? await Task.sleep(for: .seconds(0.3))
+                }
+                print("MENU", menu?.delegate as Any, app.language, menu?.items.map { $0.title + ($0.submenu.map { "[" + $0.items.map { $0.title + ($0.state == .on ? "*" : "") }.joined(separator: ",") + "]" } ?? "") } ?? [])
+                print("LANGUAGE \(language.rawValue):", L("Upload", "Hochladen") == word, app.browser === browser, browser.state == .ready)
+            }
+            app.language = .system
+            Language.test = asked
             app.showsMac = false
-            browser.deleting = browser.items.filter { $0.name.hasPrefix("Strand") }
+            browser.deleting = browser.items.filter { $0.name.hasPrefix(L("beach", "Strand")) }
             
             let doomed = browser.deleting
             browser.deleting = []
@@ -159,7 +177,7 @@ enum DebugSnapshot {
               let files = table.dataSource as? FileTable.Coordinator else { return print("DRAG no table") }
         let source = URL(fileURLWithPath: folder + "/gezogen ü.txt")
         try? Data("gezogen".utf8).write(to: source)
-        let board = NSPasteboard(name: .init("ftp-tool-test"))
+        let board = NSPasteboard(name: .init("ftp-tool-test-\(getpid())"))
         board.clearContents()
         board.writeObjects([source as NSURL])
         let drag = FakeDrag(board)

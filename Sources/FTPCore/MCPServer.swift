@@ -190,36 +190,37 @@ public final class MCPServer {
 
     private static let confirmation = text("Only from a needs_user_confirmation answer, and only after the user said yes to it in the chat.")
 
-    private static let tools: [JSON] = [
-        tool("list_servers", "Server anzeigen", "Lists the servers the user has opened up for you, with the access level: read, upload (read, upload, replace, create folders) or full (also move, delete).", readOnly: true),
-        tool("list_files", "Ordner anzeigen", "Lists a folder on a server. Without a path: the start folder.",
+    private static var tools: [JSON] { [
+        // Computed: the titles follow the language.
+        tool("list_servers", L("Show servers", "Server anzeigen"), "Lists the servers the user has opened up for you, with the access level: read, upload (read, upload, replace, create folders) or full (also move, delete).", readOnly: true),
+        tool("list_files", L("Show folder", "Ordner anzeigen"), "Lists a folder on a server. Without a path: the start folder.",
              ["server": serverField, "path": text("Folder on the server. Relative paths start at the start folder."),
               "offset": ["type": "integer", "minimum": 0, "description": "Skip this many entries (500 are returned at most)"]],
              required: ["server"], readOnly: true),
-        tool("read_text_file", "Textdatei lesen", "Returns a UTF-8 text file from the server, up to 256 KB. For anything else use download.",
+        tool("read_text_file", L("Read text file", "Textdatei lesen"), "Returns a UTF-8 text file from the server, up to 256 KB. For anything else use download.",
              ["server": serverField, "path": text("File on the server")], required: ["server", "path"], readOnly: true),
-        tool("upload", "Hochladen", "Uploads files and folders from this Mac. Asks the user first whether server and folder are right; they can correct the folder. A missing target folder is created after their yes. Existing files on the server are skipped unless on_conflict says otherwise; use replace only when the user wants existing files overwritten. Hidden files are left out, except .htaccess and .well-known. Long uploads go on in the background and return a job_id for transfer_status.",
+        tool("upload", L("Upload", "Hochladen"), "Uploads files and folders from this Mac. Asks the user first whether server and folder are right; they can correct the folder. A missing target folder is created after their yes. Existing files on the server are skipped unless on_conflict says otherwise; use replace only when the user wants existing files overwritten. Hidden files are left out, except .htaccess and .well-known. Long uploads go on in the background and return a job_id for transfer_status.",
              ["server": serverField, "local_paths": texts("Absolute paths on this Mac, or starting with ~"),
               "remote_folder": text("Folder on the server. Without it: the start folder."), "on_conflict": conflict, "confirmation": confirmation],
              required: ["server", "local_paths"], destructive: true),
-        tool("download", "Herunterladen", "Downloads files and folders to a folder on this Mac. With replace, the old local file goes to the Trash. Long downloads go on in the background and return a job_id for transfer_status.",
+        tool("download", L("Download", "Herunterladen"), "Downloads files and folders to a folder on this Mac. With replace, the old local file goes to the Trash. Long downloads go on in the background and return a job_id for transfer_status.",
              ["server": serverField, "remote_paths": texts("Files or folders on the server"),
               "local_folder": text("Existing folder on this Mac. Without it: ~/Downloads."), "on_conflict": conflict],
              required: ["server", "remote_paths"]),
-        tool("transfer_status", "Übertragung prüfen", "Waits up to 40 seconds for a running transfer and returns its state.",
+        tool("transfer_status", L("Check transfer", "Übertragung prüfen"), "Waits up to 40 seconds for a running transfer and returns its state.",
              ["job_id": text("From upload or download")], required: ["job_id"], readOnly: true),
-        tool("cancel_transfer", "Übertragung abbrechen", "Stops a running transfer. Finished files stay.",
+        tool("cancel_transfer", L("Cancel transfer", "Übertragung abbrechen"), "Stops a running transfer. Finished files stay.",
              ["job_id": text("From upload or download")], required: ["job_id"]),
-        tool("create_folder", "Ordner anlegen", "Creates a folder on the server. The folder above must exist. Needs upload access.",
+        tool("create_folder", L("Create folder", "Ordner anlegen"), "Creates a folder on the server. The folder above must exist. Needs upload access.",
              ["server": serverField, "path": text("New folder")], required: ["server", "path"]),
-        tool("move", "Umbenennen oder verschieben", "Renames or moves a file or folder on the server. Never overwrites. Asks the user first. Needs full access.",
+        tool("move", L("Rename or move", "Umbenennen oder verschieben"), "Renames or moves a file or folder on the server. Never overwrites. Asks the user first. Needs full access.",
              ["server": serverField, "from": text("Current path"), "to": text("New path, including the name"), "confirmation": confirmation],
              required: ["server", "from", "to"], destructive: true),
-        tool("delete", "Löschen", "Deletes a file or folder on the server for good; there is no trash. Asks the user first. Needs full access. Only when the user asked for it.",
+        tool("delete", L("Delete", "Löschen"), "Deletes a file or folder on the server for good; there is no trash. Asks the user first. Needs full access. Only when the user asked for it.",
              ["server": serverField, "path": text("File or folder"),
               "recursive": ["type": "boolean", "default": false, "description": "Must be true to delete a folder that is not empty"], "confirmation": confirmation],
              required: ["server", "path"], destructive: true),
-    ]
+    ] }
 
     static var toolTitles: [(name: String, title: String)] { tools.map { ($0["name"] as? String ?? "", $0["title"] as? String ?? "") } }
 
@@ -315,11 +316,11 @@ public final class MCPServer {
                 }
                 if approval.isSecond(action) { break }
                 let what = Approval.list(urls.map(\.lastPathComponent))
-                var question = "\(what) nach „\(Approval.clean(server.displayName))“ hochladen, in den Ordner \(Approval.clean(target))?"
-                if !there { question += " Diesen Ordner gibt es noch nicht, er wird dann angelegt." }
+                var question = L("Upload \(what) to “\(Approval.clean(server.displayName))”, into the folder \(Approval.clean(target))?", "\(what) nach „\(Approval.clean(server.displayName))“ hochladen, in den Ordner \(Approval.clean(target))?")
+                if !there { question += L(" This folder does not exist yet and will be created.", " Diesen Ordner gibt es noch nicht, er wird dann angelegt.") }
                 if rule == .replace {
-                    question += " Vorhandene Dateien mit gleichem Namen werden ersetzt, das lässt sich nicht rückgängig machen."
-                    if !existing.isEmpty { question += " Schon auf dem Server: \(Approval.list(existing))." }
+                    question += L(" Existing files with the same name will be replaced. This cannot be undone.", " Vorhandene Dateien mit gleichem Namen werden ersetzt, das lässt sich nicht rückgängig machen.")
+                    if !existing.isEmpty { question += L(" Already on the server: \(Approval.list(existing)).", " Schon auf dem Server: \(Approval.list(existing)).") }
                 }
                 let typed = try approval.get(action, question: question, folder: target) ?? target
                 let chosen = try browse(server) { _, home in RemotePath.normalize(typed, base: home) }
@@ -332,7 +333,7 @@ public final class MCPServer {
                 }
             }
             if rule == .replace, !existing.isEmpty {
-                try approval.getAgain(action, question: "Wirklich ersetzen? Auf „\(Approval.clean(server.displayName))“ in \(Approval.clean(target)) gehen die alten Fassungen endgültig verloren: \(Approval.list(existing)).", folder: target)
+                try approval.getAgain(action, question: L("Really replace? The old versions in \(Approval.clean(target)) on “\(Approval.clean(server.displayName))” will be lost for good: \(Approval.list(existing)).", "Wirklich ersetzen? Auf „\(Approval.clean(server.displayName))“ in \(Approval.clean(target)) gehen die alten Fassungen endgültig verloren: \(Approval.list(existing))."), folder: target)
             }
             return try start(server, "upload \(urls.map(\.path)) -> \(target) (\(rule.rawValue))", request, progressToken) { [target, there] session, _, job in
                 if !there {
@@ -393,7 +394,7 @@ public final class MCPServer {
                 return (from, RemotePath.normalize(try arguments.string("to"), base: home))
             }
             _ = try approval.get(["move", server.id.uuidString, from, to],
-                                 question: "Auf „\(Approval.clean(server.displayName))“ \(Approval.clean(from)) nach \(Approval.clean(to)) verschieben oder umbenennen?")
+                                 question: L("Move or rename \(Approval.clean(from)) to \(Approval.clean(to)) on “\(Approval.clean(server.displayName))”?", "Auf „\(Approval.clean(server.displayName))“ \(Approval.clean(from)) nach \(Approval.clean(to)) verschieben oder umbenennen?"))
             return try browse(server) { session, _ in
                 try session.move(from, to: to)
                 Storage.logClaude("[\(server.displayName)] move \(from) -> \(to)")
@@ -417,11 +418,12 @@ public final class MCPServer {
             let action = ["delete", server.id.uuidString, path, "\(recursive)"]
             if !approval.isSecond(action) {
                 _ = try approval.get(action,
-                                 question: "Auf „\(Approval.clean(server.displayName))“ \(Approval.clean(path)) löschen\(item.kind == .folder ? ", mit allem darin" : "")? Auf dem Server gibt es keinen Papierkorb.")
+                                 question: L("Delete \(Approval.clean(path)) on “\(Approval.clean(server.displayName))”\(item.kind == .folder ? ", with everything in it" : "")? There is no trash on the server.",
+                                             "Auf „\(Approval.clean(server.displayName))“ \(Approval.clean(path)) löschen\(item.kind == .folder ? ", mit allem darin" : "")? Auf dem Server gibt es keinen Papierkorb."))
             }
             let inside = item.kind == .folder ? try browse(server) { session, _ in try session.list(path).map(\.name) } : []
-            try approval.getAgain(action, question: "Wirklich endgültig löschen? \(Approval.clean(path)) auf „\(Approval.clean(server.displayName))“ lässt sich danach nicht wiederherstellen."
-                                  + (inside.isEmpty ? "" : " Im Ordner liegen: \(Approval.list(inside))."))
+            try approval.getAgain(action, question: L("Really delete for good? \(Approval.clean(path)) on “\(Approval.clean(server.displayName))” cannot be restored afterwards.", "Wirklich endgültig löschen? \(Approval.clean(path)) auf „\(Approval.clean(server.displayName))“ lässt sich danach nicht wiederherstellen.")
+                                  + (inside.isEmpty ? "" : L(" The folder contains: \(Approval.list(inside)).", " Im Ordner liegen: \(Approval.list(inside)).")))
             return try browse(server) { session, _ in
                 Storage.logClaude("[\(server.displayName)] delete \(path)")
                 try session.deleteTree(item, isCancelled: { self.isCancelled(request) })

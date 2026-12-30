@@ -7,8 +7,8 @@ public enum TransferProtocol: String, Codable, CaseIterable, Sendable {
         switch self {
         case .sftp: "SFTP"
         case .ftps: "FTPS"
-        case .ftpsImplicit: "FTPS (implizit)"
-        case .ftp: "FTP (unverschlüsselt)"
+        case .ftpsImplicit: L("FTPS (implicit)", "FTPS (implizit)")
+        case .ftp: L("FTP (not encrypted)", "FTP (unverschlüsselt)")
         }
     }
 
@@ -29,10 +29,10 @@ public enum ClaudeAccess: Int, Codable, CaseIterable, Comparable, Sendable {
 
     public var title: String {
         switch self {
-        case .off: "Kein Zugriff"
-        case .read: "Nur lesen"
-        case .upload: "Lesen und hochladen"
-        case .full: "Alles, auch verschieben und löschen"
+        case .off: L("No access", "Kein Zugriff")
+        case .read: L("Read only", "Nur lesen")
+        case .upload: L("Read and upload", "Lesen und hochladen")
+        case .full: L("Everything, including move and delete", "Alles, auch verschieben und löschen")
         }
     }
 }
@@ -127,18 +127,18 @@ public enum FTPError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unknownHostKey: "Dieser Server ist noch nicht bestätigt. Bitte zuerst in \(Brand.name) öffnen und den Schlüssel prüfen."
-        case .changedHostKey: "Der Schlüssel des Servers hat sich geändert. Das kann nach einem Serverumzug normal sein, kann aber auch ein Angriff sein. Bitte beim Anbieter nachfragen. In den Server-Einstellungen lässt sich der alte Schlüssel vergessen."
-        case .untrustedCertificate: "Das Zertifikat des Servers ist nicht gültig. Bitte zuerst in \(Brand.name) öffnen und prüfen."
-        case .changedCertificate: "Das bestätigte Zertifikat des Servers hat sich geändert. In den Server-Einstellungen lässt sich das alte Zertifikat vergessen."
-        case .signInFailed: "Anmeldung abgelehnt. Bitte Benutzername und Passwort prüfen."
-        case .notFound(let what): "Nicht gefunden: \(what)"
-        case .exists(let what): "Gibt es schon: \(what)"
-        case .denied(let what): "Keine Berechtigung: \(what)"
-        case .connection(let why): "Keine Verbindung: \(why)"
-        case .server(let why): "Der Server meldet: \(why)"
+        case .unknownHostKey: L("This server is not confirmed yet. Open it in \(Brand.name) first and check its key.", "Dieser Server ist noch nicht bestätigt. Bitte zuerst in \(Brand.name) öffnen und den Schlüssel prüfen.")
+        case .changedHostKey: L("The server’s key has changed. This can be normal after a server move, but it can also be an attack. Please ask your web host. You can forget the old key in the server settings.", "Der Schlüssel des Servers hat sich geändert. Das kann nach einem Serverumzug normal sein, kann aber auch ein Angriff sein. Bitte beim Anbieter nachfragen. In den Server-Einstellungen lässt sich der alte Schlüssel vergessen.")
+        case .untrustedCertificate: L("The server’s certificate is not valid. Open the server in \(Brand.name) first and check it.", "Das Zertifikat des Servers ist nicht gültig. Bitte zuerst in \(Brand.name) öffnen und prüfen.")
+        case .changedCertificate: L("The server’s confirmed certificate has changed. You can forget the old one in the server settings.", "Das bestätigte Zertifikat des Servers hat sich geändert. In den Server-Einstellungen lässt sich das alte Zertifikat vergessen.")
+        case .signInFailed: L("Login refused. Please check user and password.", "Anmeldung abgelehnt. Bitte Benutzername und Passwort prüfen.")
+        case .notFound(let what): L("Not found: \(what)", "Nicht gefunden: \(what)")
+        case .exists(let what): L("Already exists: \(what)", "Gibt es schon: \(what)")
+        case .denied(let what): L("No permission: \(what)", "Keine Berechtigung: \(what)")
+        case .connection(let why): L("No connection: \(why)", "Keine Verbindung: \(why)")
+        case .server(let why): L("The server says: \(why)", "Der Server meldet: \(why)")
         case .local(let why): why
-        case .cancelled: "Abgebrochen."
+        case .cancelled: L("Cancelled.", "Abgebrochen.")
         }
     }
 }

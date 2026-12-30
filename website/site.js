@@ -1,19 +1,47 @@
 {
   // Beispiel: Freigabe mal Auftrag ergibt Rückfragen, Antwort und Dateiliste. Regeln und Fragen wie in der App.
   const needs = { list: 1, upload: 2, delete: 3 };
-  const questions = {
-    list: [],
-    upload: ['„Sommerfest“ nach „Meine Fotos“ hochladen, in den Ordner /fotos?'],
-    delete: [
-      'Auf „Meine Fotos“ /fotos/alte-fotos löschen, mit allem darin? Auf dem Server gibt es keinen Papierkorb.',
-      'Wirklich endgültig löschen? /fotos/alte-fotos auf „Meine Fotos“ lässt sich danach nicht wiederherstellen.',
-    ],
-  };
-  const done = {
-    list: 'Zwei Ordner, galerie und alte-fotos, und die Datei index.html.',
-    upload: 'Fertig. Der Ordner liegt jetzt auf deinem Server.',
-    delete: 'Erledigt. Der Ordner alte-fotos ist gelöscht.',
-  };
+  const text = {
+    en: {
+      questions: {
+        list: [],
+        upload: ['Upload “summer-party” to “My Photos”, into the folder /photos?'],
+        delete: [
+          'Delete /photos/old-photos on “My Photos”, with everything in it? There is no trash on the server.',
+          'Really delete it for good? /photos/old-photos on “My Photos” cannot be restored afterwards.',
+        ],
+      },
+      done: {
+        list: 'Two folders, gallery and old-photos, and the file index.html.',
+        upload: 'Done. The folder is on your server now.',
+        delete: 'Done. The folder old-photos is deleted.',
+      },
+      no: 'All right, I have not changed anything.',
+      missing: 'I am not allowed to do that on this server. You can allow it in AgentFTP.',
+      locked: 'This server is locked for me. You can open it up in AgentFTP.',
+      files: ['gallery', 'old-photos', 'summer-party'], gone: 'deleted', added: 'new',
+    },
+    de: {
+      questions: {
+        list: [],
+        upload: ['„Sommerfest“ nach „Meine Fotos“ hochladen, in den Ordner /fotos?'],
+        delete: [
+          'Auf „Meine Fotos“ /fotos/alte-fotos löschen, mit allem darin? Auf dem Server gibt es keinen Papierkorb.',
+          'Wirklich endgültig löschen? /fotos/alte-fotos auf „Meine Fotos“ lässt sich danach nicht wiederherstellen.',
+        ],
+      },
+      done: {
+        list: 'Zwei Ordner, galerie und alte-fotos, und die Datei index.html.',
+        upload: 'Fertig. Der Ordner liegt jetzt auf deinem Server.',
+        delete: 'Erledigt. Der Ordner alte-fotos ist gelöscht.',
+      },
+      no: 'In Ordnung, ich habe nichts verändert.',
+      missing: 'Das darf ich auf diesem Server nicht. Du kannst es in AgentFTP freigeben.',
+      locked: 'Dieser Server ist für mich gesperrt. Du kannst ihn in AgentFTP freigeben.',
+      files: ['galerie', 'alte-fotos', 'sommerfest'], gone: 'gelöscht', added: 'neu',
+    },
+  }[document.documentElement.lang];
+  const { questions, done, files } = text;
   const form = document.querySelector('.demo form'), reply = document.getElementById('reply');
   let yes = 0, no = false; // Antworten auf die Rückfragen
   const row = (name, cls = '', tag = '') =>
@@ -25,13 +53,13 @@
     const ok = allowed && !no && !question;
     document.getElementById('said').textContent = form.querySelector('[name=ask]:checked + span').textContent;
     document.getElementById('answer').textContent = question ?? (ok ? done[ask]
-      : allowed ? 'In Ordnung, ich habe nichts verändert.'
-      : level ? 'Das darf ich auf diesem Server nicht. Du kannst es in AgentFTP freigeben.'
-      : 'Dieser Server ist für mich gesperrt. Du kannst ihn in AgentFTP freigeben.');
+      : allowed ? text.no
+      : level ? text.missing
+      : text.locked);
     reply.hidden = !question;
-    document.getElementById('files').innerHTML = row('galerie')
-      + (ok && ask === 'delete' ? row('alte-fotos', 'gone', 'gelöscht') : row('alte-fotos'))
-      + (ok && ask === 'upload' ? row('sommerfest', 'new', 'neu') : '')
+    document.getElementById('files').innerHTML = row(files[0])
+      + (ok && ask === 'delete' ? row(files[1], 'gone', text.gone) : row(files[1]))
+      + (ok && ask === 'upload' ? row(files[2], 'new', text.added) : '')
       + row('index.html');
   };
   form.addEventListener('change', () => { yes = 0; no = false; show(); });
@@ -46,24 +74,25 @@
 }
 
 {
-  // Einstieg: gezeichnete Fotos fliegen vom Vordergrund in die Ferne.
+  // Einstieg: gezeichnete Fotos und HTML-Dateien fliegen vom Vordergrund in die Ferne. Alles in Grüntönen.
   const canvas = document.getElementById('stream'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const paper = '#f1f8f2';
+  const card = (width, height, paint) => {
+    const c = document.createElement('canvas'); c.width = width; c.height = height;
+    paint(c.getContext('2d')); return c;
+  };
   // Himmel oben, Himmel unten, Sonne, hinterer Hügel, vorderer Hügel
-  const looks = [
-    ['#ff7a59', '#ffd36e', '#fff3c4', '#c2386b', '#5b1f5e'],
-    ['#38b6ff', '#c9f0ff', '#ffffff', '#1f9d6b', '#0c5a45'],
-    ['#ff5fa2', '#ffc2a1', '#fff0d9', '#8a3ffc', '#3b1a86'],
-    ['#ffc931', '#fff0a8', '#ff6b3d', '#f08a24', '#a8431a'],
-    ['#12c2b0', '#d4ffe9', '#ffffff', '#0f7fa8', '#0a3d66'],
-    ['#2940d3', '#ff9ac1', '#ffe3a3', '#5a2aa8', '#1c1450'],
-    ['#7be05a', '#f3ffc4', '#ffffff', '#12923a', '#0a4f22'],
-  ];
-  const photos = looks.map(([a, b, sun, far, near], i) => {
-    const c = document.createElement('canvas'); c.width = 480; c.height = 360;
-    const g = c.getContext('2d');
+  const photos = [
+    ['#5cc77c', '#d9f5df', '#ffffff', '#12923a', '#0a4f22'],
+    ['#0f7a31', '#8fdca5', '#eafbee', '#0b5a26', '#06331a'],
+    ['#b5e8c1', '#f1fbf3', '#5cc77c', '#3fae62', '#0f7a31'],
+    ['#0a4f22', '#2fa556', '#c9f2d3', '#0f7a31', '#04260f'],
+    ['#8ad65f', '#e6f8d2', '#ffffff', '#3d9b35', '#1a5a22'],
+    ['#2fae7d', '#cdf3e2', '#ffffff', '#0f7f5a', '#07452f'],
+  ].map(([a, b, sun, far, near], i) => card(480, 360, (g) => {
     g.beginPath(); g.roundRect(0, 0, 480, 360, 20); g.clip();
-    g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 360);
+    g.fillStyle = paper; g.fillRect(0, 0, 480, 360);
     g.beginPath(); g.roundRect(14, 14, 452, 332, 10); g.clip();
     const sky = g.createLinearGradient(0, 0, 0, 280); sky.addColorStop(0, a); sky.addColorStop(1, b);
     g.fillStyle = sky; g.fillRect(0, 0, 480, 360);
@@ -73,10 +102,29 @@
     g.lineTo(480, 360); g.lineTo(0, 360); g.fill();
     g.fillStyle = near; g.beginPath(); g.moveTo(0, 310);
     g.bezierCurveTo(150, 230, 270, 330, 480, 250 + (i % 3) * 16); g.lineTo(480, 360); g.lineTo(0, 360); g.fill();
-    return c;
-  });
+  }));
+  // Blatt, Schrift und Zeichen, Codezeilen, umgeknickte Ecke
+  const pages = [
+    [paper, '#0f7a31', '#a9dcb7', '#c3e8cd'],
+    ['#12923a', '#ffffff', '#6cc98a', '#0a5c25'],
+    ['#c5ebce', '#0a4f22', '#7cc793', '#93d3a6'],
+    ['#0a4f22', '#c9f2d3', '#2f8a4e', '#2fa556'],
+  ].map(([sheet, ink, line, fold]) => card(330, 430, (g) => {
+    g.fillStyle = sheet; g.beginPath(); g.moveTo(20, 0); g.lineTo(240, 0); g.lineTo(330, 90);
+    g.lineTo(330, 410); g.arcTo(330, 430, 310, 430, 20); g.lineTo(20, 430); g.arcTo(0, 430, 0, 410, 20);
+    g.lineTo(0, 20); g.arcTo(0, 0, 20, 0, 20); g.fill();
+    g.fillStyle = fold; g.beginPath(); g.moveTo(240, 0); g.lineTo(240, 74); g.arcTo(240, 90, 256, 90, 16); g.lineTo(330, 90); g.fill();
+    g.strokeStyle = ink; g.lineWidth = 22; g.lineCap = g.lineJoin = 'round'; g.beginPath(); // </>
+    g.moveTo(104, 140); g.lineTo(52, 190); g.lineTo(104, 240);
+    g.moveTo(186, 126); g.lineTo(144, 254);
+    g.moveTo(226, 140); g.lineTo(278, 190); g.lineTo(226, 240); g.stroke();
+    g.fillStyle = line;
+    for (const [x, y, width] of [[44, 300, 150], [76, 334, 190], [76, 368, 120]]) { g.beginPath(); g.roundRect(x, y, width, 16, 8); g.fill(); }
+    g.fillStyle = ink; g.font = '800 58px -apple-system, "Helvetica Neue", Arial, sans-serif'; g.fillText('HTML', 40, 82);
+  }));
+  const cards = [photos[0], pages[0], photos[1], photos[2], pages[1], photos[3], pages[2], photos[4], photos[5], pages[3]];
   const rand = (n) => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
-  const count = 46;
+  const count = 50; // Vielfaches der Karten, damit die Mischung stimmt
   let w, h, frame = 0, visible = true;
 
   const draw = (time) => {
@@ -94,9 +142,9 @@
       ctx.globalAlpha = Math.min(1, u * 8);
       ctx.translate(x + (rand(i) - .5) * spread, y + (rand(i + 50) - .5) * spread);
       ctx.rotate((rand(i + 99) - .5) * .9 + t * .5);
-      ctx.fillStyle = 'rgba(0,0,0,.28)';
-      ctx.fillRect(-size / 2 + size * .03, -size * .375 + size * .05, size, size * .75);
-      ctx.drawImage(photos[i % photos.length], -size / 2, -size * .375, size, size * .75);
+      const art = cards[i % cards.length], width = size * art.width / 480, height = size * art.height / 480;
+      ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = size * .05; ctx.shadowOffsetY = size * .03;
+      ctx.drawImage(art, -width / 2, -height / 2, width, height);
       ctx.restore();
     }
   };

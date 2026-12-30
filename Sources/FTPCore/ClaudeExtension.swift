@@ -12,8 +12,8 @@ public enum ClaudeExtension {
         try icon?.write(to: content.appending(path: "icon.png"))
         var manifest: [String: Any] = [
             "manifest_version": "0.3", "name": Brand.id, "display_name": Brand.name, "version": Brand.version,
-            "description": "Dateien auf deine Server hoch- und herunterladen.",
-            "long_description": "Was Claude auf einem Server darf, stellst du in \(Brand.name) bei jedem Server ein. Neue Server sind gesperrt. Passwörter bleiben im Schlüsselbund.",
+            "description": L("Upload files to your servers and download them.", "Dateien auf deine Server hoch- und herunterladen."),
+            "long_description": L("You set what Claude may do on each server in \(Brand.name). New servers are locked. Passwords stay in the keychain.", "Was Claude auf einem Server darf, stellst du in \(Brand.name) bei jedem Server ein. Neue Server sind gesperrt. Passwörter bleiben im Schlüsselbund."),
             "author": ["name": "Leingruber Consulting", "url": "https://leingruberconsulting.com"],
             // Started through sh, so it does not matter whether unpacking keeps the executable mark.
             "server": ["type": "binary", "entry_point": "server/start.sh",
@@ -29,7 +29,7 @@ public enum ClaudeExtension {
         zip.currentDirectoryURL = content
         try zip.run()
         zip.waitUntilExit()
-        guard zip.terminationStatus == 0 else { throw FTPError.local("Die Datei für Claude ließ sich nicht anlegen.") }
+        guard zip.terminationStatus == 0 else { throw FTPError.local(L("Could not create the file for Claude.", "Die Datei für Claude ließ sich nicht anlegen.")) }
         return file
     }
 
@@ -71,7 +71,7 @@ public enum ClaudeExtension {
         done
         app=$(/usr/bin/mdfind "kMDItemCFBundleIdentifier == 'com.leingruberconsulting.\(Brand.id)'" | /usr/bin/head -n 1)
         [ -n "$app" ] && start "$app/Contents/MacOS/\(Brand.id)"
-        say "The app was not found on this Mac. Put it into Applications and click \\"In Claude installieren\\" there again."
+        say "The app was not found on this Mac. Put it into Applications and click \\"\(L("Install in Claude", "In Claude installieren"))\\" there again."
         exit 1
 
         """

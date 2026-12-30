@@ -116,11 +116,11 @@ public final class Transfer {
             let name = Self.remoteName(entry.url)
             let path = RemotePath.join(folder, name)
             try tryOne(path) {
-                guard RemotePath.isSafeName(name) else { throw FTPError.local("Der Name enthält unzulässige Zeichen.") }
+                guard RemotePath.isSafeName(name) else { throw FTPError.local(L("The name contains characters that are not allowed.", "Der Name enthält unzulässige Zeichen.")) }
                 if entry.isFolder {
                     var inside: [RemoteItem] = []
                     if let old = taken[name] {
-                        guard old.opensAsFolder else { throw FTPError.exists("eine Datei mit dem Namen des Ordners") }
+                        guard old.opensAsFolder else { throw FTPError.exists(L("a file with the name of the folder", "eine Datei mit dem Namen des Ordners")) }
                         inside = try session.list(path)
                     } else {
                         try session.makeFolder(path)
@@ -137,7 +137,7 @@ public final class Transfer {
                         finish(entry.size, from: progress.bytesDone)
                         return
                     case .replace:
-                        guard old.kind != .folder else { throw FTPError.exists("ein Ordner mit dem Namen der Datei") }
+                        guard old.kind != .folder else { throw FTPError.exists(L("a folder with the name of the file", "ein Ordner mit dem Namen der Datei")) }
                     case .keepBoth:
                         target = Self.freeName(name) { taken[$0] != nil }
                         replacing = nil
@@ -184,7 +184,7 @@ public final class Transfer {
 
     private func plan(_ folder: String, depth: Int) throws -> [Planned] {
         if isCancelled() { throw FTPError.cancelled }
-        guard depth < 64 else { throw FTPError.local("Die Ordner sind zu tief verschachtelt.") }
+        guard depth < 64 else { throw FTPError.local(L("The folders are nested too deeply.", "Die Ordner sind zu tief verschachtelt.")) }
         return try session.list(folder).map { item in
             if item.kind == .folder { return Planned(item: item, children: try plan(item.path, depth: depth + 1)) }
             count(item)
@@ -195,15 +195,15 @@ public final class Transfer {
     private func download(_ planned: Planned, to folder: URL) throws {
         let item = planned.item
         try tryOne(item.path) {
-            guard RemotePath.isSafeName(item.name) else { throw FTPError.local("Der Name ist auf dem Mac nicht erlaubt.") }
+            guard RemotePath.isSafeName(item.name) else { throw FTPError.local(L("This name is not allowed on the Mac.", "Der Name ist auf dem Mac nicht erlaubt.")) }
             var target = folder.appending(path: item.name)
             var isFolder: ObjCBool = false
             let exists = FileManager.default.fileExists(atPath: target.path, isDirectory: &isFolder)
                 || (try? FileManager.default.destinationOfSymbolicLink(atPath: target.path)) != nil
             if item.kind == .folder {
-                if exists, !isFolder.boolValue { throw FTPError.exists("eine Datei mit dem Namen des Ordners") }
+                if exists, !isFolder.boolValue { throw FTPError.exists(L("a file with the name of the folder", "eine Datei mit dem Namen des Ordners")) }
                 if exists, (try? FileManager.default.destinationOfSymbolicLink(atPath: target.path)) != nil {
-                    throw FTPError.exists("eine Verknüpfung mit dem Namen des Ordners")
+                    throw FTPError.exists(L("a link with the name of the folder", "eine Verknüpfung mit dem Namen des Ordners"))
                 }
                 if !exists { try FileManager.default.createDirectory(at: target, withIntermediateDirectories: false) }
                 for child in planned.children { try download(child, to: target) }
@@ -216,7 +216,7 @@ public final class Transfer {
                     finish(item.size, from: progress.bytesDone)
                     return
                 case .replace:
-                    if isFolder.boolValue { throw FTPError.exists("ein Ordner mit dem Namen der Datei") }
+                    if isFolder.boolValue { throw FTPError.exists(L("a folder with the name of the file", "ein Ordner mit dem Namen der Datei")) }
                 case .keepBoth:
                     target = folder.appending(path: Self.freeName(item.name) {
                         FileManager.default.fileExists(atPath: folder.appending(path: $0).path)
@@ -231,7 +231,7 @@ public final class Transfer {
         let files = FileManager.default
         let part = target.deletingLastPathComponent().appending(path: ".\(Brand.id)-\(UUID().uuidString.prefix(8)).part")
         guard files.createFile(atPath: part.path, contents: nil) else {
-            throw FTPError.local("In diesen Ordner darf \(Brand.name) nicht schreiben.")
+            throw FTPError.local(L("\(Brand.name) may not write to this folder.", "In diesen Ordner darf \(Brand.name) nicht schreiben."))
         }
         do {
             try move(item.name, item.size) { try session.download(item.path, into: part, progress: $0) }

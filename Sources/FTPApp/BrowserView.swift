@@ -26,16 +26,16 @@ struct BrowserView: View {
                 if app.showsMac { MacPane(mac: app.mac, browser: browser).frame(maxWidth: .infinity) }
                 files.frame(maxWidth: .infinity)
             }
-        case .connecting: Notice(symbol: "", title: "Verbinden …", text: browser.server.shownHost, isBusy: true) {}
+        case .connecting: Notice(symbol: "", title: L("Connecting …", "Verbinden …"), text: browser.server.shownHost, isBusy: true) {}
         case .idle:
-            Notice(symbol: "bolt.horizontal", title: "Getrennt", text: browser.server.shownHost) {
-                Button("Verbinden") { Task { await browser.connect() } }.buttonStyle(FlatButton(isMain: true))
+            Notice(symbol: "bolt.horizontal", title: L("Disconnected", "Getrennt"), text: browser.server.shownHost) {
+                Button(L("Connect", "Verbinden")) { Task { await browser.connect() } }.buttonStyle(FlatButton(isMain: true))
             }
         case .failed(let why):
-            Notice(symbol: "wifi.exclamationmark", title: "Keine Verbindung", text: why) {
-                Button("Erneut versuchen") { Task { await browser.connect() } }.buttonStyle(FlatButton(isMain: true))
-                if !browser.server.user.isEmpty { Button("Passwort eingeben") { browser.asksPassword = true }.buttonStyle(FlatButton()) }
-                Button("Server bearbeiten") { app.editing = browser.current }.buttonStyle(FlatButton())
+            Notice(symbol: "wifi.exclamationmark", title: L("No connection", "Keine Verbindung"), text: why) {
+                Button(L("Try again", "Erneut versuchen")) { Task { await browser.connect() } }.buttonStyle(FlatButton(isMain: true))
+                if !browser.server.user.isEmpty { Button(L("Enter password", "Passwort eingeben")) { browser.asksPassword = true }.buttonStyle(FlatButton()) }
+                Button(L("Edit server", "Server bearbeiten")) { app.editing = browser.current }.buttonStyle(FlatButton())
             }
         }
     }
@@ -49,8 +49,8 @@ struct BrowserView: View {
                     .padding(.horizontal, 6).padding(.vertical, 5)
                     .overlay {
                         if browser.visible.isEmpty && !browser.isLoading {
-                            Notice(symbol: browser.search.isEmpty ? "folder" : "magnifyingglass", title: browser.search.isEmpty ? "Dieser Ordner ist leer" : "Nichts gefunden",
-                                   text: browser.search.isEmpty ? "Ziehe Fotos oder Ordner hierher." : "Kein Name passt zu „\(browser.search)“.") {}
+                            Notice(symbol: browser.search.isEmpty ? "folder" : "magnifyingglass", title: browser.search.isEmpty ? L("This folder is empty", "Dieser Ordner ist leer") : L("Nothing found", "Nichts gefunden"),
+                                   text: browser.search.isEmpty ? L("Drag photos or folders here.", "Ziehe Fotos oder Ordner hierher.") : L("No name matches “\(browser.search)”.", "Kein Name passt zu „\(browser.search)“.")) {}
                                 .allowsHitTesting(false)
                         }
                     }
@@ -67,8 +67,8 @@ struct BrowserView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 4) {
-                Button("Zurück", systemImage: "chevron.left") { Task { await browser.back() } }
-                    .buttonStyle(IconButton(size: 26)).disabled(!browser.canGoBack).help("Zurück").padding(.leading, -8)
+                Button(L("Back", "Zurück"), systemImage: "chevron.left") { Task { await browser.back() } }
+                    .buttonStyle(IconButton(size: 26)).disabled(!browser.canGoBack).help(L("Back", "Zurück")).padding(.leading, -8)
                 PathBar(steps: steps) { path in Task { await browser.go(to: path) } }
             }
             HStack(alignment: .bottom, spacing: 8) {
@@ -77,32 +77,33 @@ struct BrowserView: View {
                     HStack(spacing: 6) {
                         Image(systemName: browser.server.proto == .ftp ? "lock.open" : "lock").font(.system(size: 11))
                             .foregroundStyle(browser.server.proto == .ftp ? Ink.alarm : Ink.greenText)
-                        Text((browser.server.proto == .sftp ? "SFTP" : browser.server.proto == .ftp ? "FTP, unverschlüsselt" : "FTPS") + "  ·  "
-                            + (browser.selection.isEmpty ? counts : "\(browser.selection.count) ausgewählt, \(size(browser.selected))")).lineLimit(1)
+                        Text((browser.server.proto == .sftp ? "SFTP" : browser.server.proto == .ftp ? L("FTP, not encrypted", "FTP, unverschlüsselt") : "FTPS") + "  ·  "
+                            + (browser.selection.isEmpty ? counts : L("\(browser.selection.count) selected, \(size(browser.selected))", "\(browser.selection.count) ausgewählt, \(size(browser.selected))"))).lineLimit(1)
                     }
                     .font(.system(size: 13)).foregroundStyle(Ink.dim)
                 }
                 Spacer(minLength: 12)
                 if browser.isLoading { ProgressView().controlSize(.small).frame(height: 32) }
-                Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await browser.reload() } }.buttonStyle(IconButton()).help("Aktualisieren")
-                Button("Neuer Ordner", systemImage: "folder.badge.plus") { browser.asksFolderName = true }.buttonStyle(IconButton()).help("Neuer Ordner")
-                Button("Doppelansicht", systemImage: "rectangle.split.2x1") { app.showsMac.toggle() }.buttonStyle(IconButton())
-                    .help(app.showsMac ? "Nur den Server zeigen" : "Diesen Mac daneben zeigen")
+                Button(L("Refresh", "Aktualisieren"), systemImage: "arrow.clockwise") { Task { await browser.reload() } }.buttonStyle(IconButton()).help(L("Refresh", "Aktualisieren"))
+                Button(L("New folder", "Neuer Ordner"), systemImage: "folder.badge.plus") { browser.asksFolderName = true }.buttonStyle(IconButton()).help(L("New folder", "Neuer Ordner"))
+                Button(L("Double view", "Doppelansicht"), systemImage: "rectangle.split.2x1") { app.showsMac.toggle() }.buttonStyle(IconButton())
+                    .help(app.showsMac ? L("Show only the server", "Nur den Server zeigen") : L("Show this Mac next to it", "Diesen Mac daneben zeigen"))
                 if app.showsMac {
-                    Button { browser.download(browser.selected, to: app.mac.folder) } label: { Label("Laden", systemImage: "arrow.left") }
-                        .buttonStyle(FlatButton()).fixedSize().disabled(browser.selection.isEmpty || app.mac.unreadable != nil).help("Auswahl in den Ordner links laden")
+                    Button { browser.download(browser.selected, to: app.mac.folder) } label: { Label(L("Download", "Laden"), systemImage: "arrow.left") }
+                        .buttonStyle(FlatButton()).fixedSize().disabled(browser.selection.isEmpty || app.mac.unreadable != nil).help(L("Download the selection to the folder on the left", "Auswahl in den Ordner links laden"))
                 } else {
-                    Button { browser.download(browser.selected, to: .downloadsDirectory) } label: { Label("Laden", systemImage: "arrow.down") }
-                        .buttonStyle(FlatButton()).disabled(browser.selection.isEmpty).help("Auswahl in „Downloads“ laden")
-                    Button { picksFiles = true } label: { Label("Hochladen", systemImage: "arrow.up") }.buttonStyle(FlatButton(isMain: true)).help("Dateien hochladen")
+                    Button { browser.download(browser.selected, to: .downloadsDirectory) } label: { Label(L("Download", "Laden"), systemImage: "arrow.down") }
+                        .buttonStyle(FlatButton()).disabled(browser.selection.isEmpty).help(L("Download the selection to “Downloads”", "Auswahl in „Downloads“ laden"))
+                    Button { picksFiles = true } label: { Label(L("Upload", "Hochladen"), systemImage: "arrow.up") }.buttonStyle(FlatButton(isMain: true)).help(L("Upload files", "Dateien hochladen"))
                 }
             }
         }
     }
 
     private var counts: String {
+        if app.showsMac { return L(browser.items.count, ("item", "items"), ("Objekt", "Objekte")) } // Less room.
         let folders = browser.items.filter(\.opensAsFolder).count, files = browser.items.count - folders
-        return (folders > 0 ? "\(folders) Ordner, " : "") + "\(files) \(files == 1 ? "Datei" : "Dateien")" + (files > 0 ? ", \(size(browser.items))" : "")
+        return (folders > 0 ? L(folders, ("folder", "folders"), ("Ordner", "Ordner")) + ", " : "") + L(files, ("file", "files"), ("Datei", "Dateien")) + (files > 0 ? ", \(size(browser.items))" : "")
     }
 
     private func size(_ items: [RemoteItem]) -> String {
@@ -123,8 +124,8 @@ struct ColumnTitles: View {
     var body: some View {
         HStack(spacing: 0) {
             column("Name", .name).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 12)
-            column("Größe", .size).padding(.trailing, 12).frame(width: FileTable.sizeWidth, alignment: .trailing)
-            if showsDate { column("Geändert", .date).padding(.trailing, 12).frame(width: FileTable.dateWidth, alignment: .trailing) }
+            column(L("Size", "Größe"), .size).padding(.trailing, 12).frame(width: FileTable.sizeWidth, alignment: .trailing)
+            if showsDate { column(L("Modified", "Geändert"), .date).padding(.trailing, 12).frame(width: FileTable.dateWidth, alignment: .trailing) }
         }
         .padding(.horizontal, 6).frame(height: 36)
         .overlay(alignment: .bottom) { Rectangle().fill(Ink.line).frame(height: 1) }
@@ -153,45 +154,46 @@ private struct Questions: ViewModifier {
         content
             .sheet(isPresented: $browser.asksPassword) { PasswordSheet(browser: browser) }
             .sheet(item: $browser.hostKey) { key in
-                TrustSheet(title: "Ist das dein Server?",
-                           text: "\(Brand.name) verbindet sich zum ersten Mal mit \(browser.server.host). Viele Anbieter zeigen den Fingerabdruck im Kundenbereich. Stimmt er überein, ist die Verbindung sicher.",
-                           rows: [("Art", key.type), ("Fingerabdruck", key.fingerprint)]) { await browser.trust(key) }
+                TrustSheet(title: L("Is this your server?", "Ist das dein Server?"),
+                           text: L("\(Brand.name) is connecting to \(browser.server.host) for the first time. Many web hosts show the fingerprint in their customer area. If it matches, the connection is safe.", "\(Brand.name) verbindet sich zum ersten Mal mit \(browser.server.host). Viele Anbieter zeigen den Fingerabdruck im Kundenbereich. Stimmt er überein, ist die Verbindung sicher."),
+                           rows: [(L("Type", "Art"), key.type), (L("Fingerprint", "Fingerabdruck"), key.fingerprint)]) { await browser.trust(key) }
             }
             .sheet(item: $browser.certificate) { info in
-                TrustSheet(title: "Zertifikat nicht bestätigt",
-                           text: "macOS kann nicht prüfen, ob \(browser.server.host) echt ist. Bei eigenen Servern ist das oft normal. Bei Anbietern wie Strato oder IONOS lieber abbrechen und die Adresse prüfen.",
-                           rows: [("Ausgestellt für", info.subject), ("SHA-256", info.fingerprint)]) { await browser.trust(info) }
+                TrustSheet(title: L("Certificate not confirmed", "Zertifikat nicht bestätigt"),
+                           text: L("macOS cannot check whether \(browser.server.host) is genuine. With your own servers this is often normal. With web hosts such as Strato or IONOS, better cancel and check the address.", "macOS kann nicht prüfen, ob \(browser.server.host) echt ist. Bei eigenen Servern ist das oft normal. Bei Anbietern wie Strato oder IONOS lieber abbrechen und die Adresse prüfen."),
+                           rows: [(L("Issued to", "Ausgestellt für"), info.subject), ("SHA-256", info.fingerprint)]) { await browser.trust(info) }
             }
-            .alert("Neuer Ordner", isPresented: $browser.asksFolderName) {
+            .alert(L("New folder", "Neuer Ordner"), isPresented: $browser.asksFolderName) {
                 TextField("Name", text: $name)
-                Button("Anlegen") { let n = name; Task { await browser.makeFolder(n) } }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Create", "Anlegen")) { let n = name; Task { await browser.makeFolder(n) } }
+                Button(L("Cancel", "Abbrechen"), role: .cancel) {}
             }
-            .alert("Umbenennen", isPresented: $browser.renaming.isPresent(), presenting: browser.renaming) { item in
+            .alert(L("Rename", "Umbenennen"), isPresented: $browser.renaming.isPresent(), presenting: browser.renaming) { item in
                 TextField("Name", text: $name)
-                Button("Umbenennen") { let n = name; Task { await browser.rename(item, to: n) } }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Rename", "Umbenennen")) { let n = name; Task { await browser.rename(item, to: n) } }
+                Button(L("Cancel", "Abbrechen"), role: .cancel) {}
             }
             .onChange(of: browser.renaming) { _, item in if let item { name = item.name } }
             .onChange(of: browser.asksFolderName) { _, asks in if asks { name = "" } }
-            .confirmationDialog(browser.deleting.count == 1 ? "„\(browser.deleting[0].name)“ löschen?" : "\(browser.deleting.count) Objekte löschen?",
+            .confirmationDialog(browser.deleting.count == 1 ? L("Delete “\(browser.deleting[0].name)”?", "„\(browser.deleting[0].name)“ löschen?")
+                                    : L("Delete \(browser.deleting.count) items?", "\(browser.deleting.count) Objekte löschen?"),
                                 isPresented: Binding(get: { !browser.deleting.isEmpty }, set: { if !$0 { browser.deleting = [] } }),
                                 presenting: browser.deleting) { items in
-                Button("Löschen", role: .destructive) { Task { await browser.delete(items) } }
+                Button(L("Delete", "Löschen"), role: .destructive) { Task { await browser.delete(items) } }
             } message: { items in
                 Text(items.contains { $0.kind == .folder }
-                    ? "Auch der ganze Inhalt der Ordner wird gelöscht. Auf dem Server gibt es keinen Papierkorb."
-                    : "Auf dem Server gibt es keinen Papierkorb.")
+                    ? L("Everything inside the folders is deleted too. There is no trash on the server.", "Auch der ganze Inhalt der Ordner wird gelöscht. Auf dem Server gibt es keinen Papierkorb.")
+                    : L("There is no trash on the server.", "Auf dem Server gibt es keinen Papierkorb."))
             }
-            .confirmationDialog("Gibt es dort schon", isPresented: Binding(get: { browser.pendingUpload != nil }, set: { if !$0 { cancelUpload() } }),
+            .confirmationDialog(L("Already there", "Gibt es dort schon"), isPresented: Binding(get: { browser.pendingUpload != nil }, set: { if !$0 { cancelUpload() } }),
                                 presenting: browser.pendingUpload) { upload in
-                Button("Beide behalten") { start(upload, .keepBoth) }
-                Button("Vorhandene überspringen") { start(upload, .skip) }
-                Button("Ersetzen", role: .destructive) { start(upload, .replace) }
-                Button("Abbrechen", role: .cancel) { cancelUpload() }
+                Button(L("Keep both", "Beide behalten")) { start(upload, .keepBoth) }
+                Button(L("Skip existing", "Vorhandene überspringen")) { start(upload, .skip) }
+                Button(L("Replace", "Ersetzen"), role: .destructive) { start(upload, .replace) }
+                Button(L("Cancel", "Abbrechen"), role: .cancel) { cancelUpload() }
             } message: { upload in
-                Text(upload.conflicts.prefix(5).joined(separator: ", ") + (upload.conflicts.count > 5 ? " und \(upload.conflicts.count - 5) weitere" : "")
-                    + ". Ordner werden zusammengeführt; die Auswahl gilt für die Dateien darin.")
+                Text(upload.conflicts.prefix(5).joined(separator: ", ") + (upload.conflicts.count > 5 ? L(" and \(upload.conflicts.count - 5) more", " und \(upload.conflicts.count - 5) weitere") : "")
+                    + L(". Folders are merged; your choice applies to the files inside.", ". Ordner werden zusammengeführt; die Auswahl gilt für die Dateien darin."))
             }
     }
 
@@ -232,8 +234,8 @@ private struct TrustSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
-                Button("Vertrauen und verbinden") { dismiss(); Task { await accept() } }.buttonStyle(FlatButton(isMain: true))
+                Button(L("Cancel", "Abbrechen"), role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
+                Button(L("Trust and connect", "Vertrauen und verbinden")) { dismiss(); Task { await accept() } }.buttonStyle(FlatButton(isMain: true))
             }
         }
         .padding(22)
@@ -249,13 +251,13 @@ private struct PasswordSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(browser.server.keyPath.isEmpty ? "Passwort für \(browser.server.displayName)" : "Passphrase des Schlüssels").display(22)
-            SecureField("Passwort", text: $password).textFieldStyle(.roundedBorder).onSubmit(connect)
-            Toggle("Im Schlüsselbund sichern", isOn: $saves)
+            Text(browser.server.keyPath.isEmpty ? L("Password for \(browser.server.displayName)", "Passwort für \(browser.server.displayName)") : L("Passphrase of the key", "Passphrase des Schlüssels")).display(22)
+            SecureField(L("Password", "Passwort"), text: $password).textFieldStyle(.roundedBorder).onSubmit(connect)
+            Toggle(L("Save in keychain", "Im Schlüsselbund sichern"), isOn: $saves)
             HStack {
                 Spacer()
-                Button("Abbrechen", role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
-                Button("Verbinden", action: connect).buttonStyle(FlatButton(isMain: true)).keyboardShortcut(.defaultAction).disabled(password.isEmpty)
+                Button(L("Cancel", "Abbrechen"), role: .cancel) { dismiss() }.buttonStyle(FlatButton()).keyboardShortcut(.cancelAction)
+                Button(L("Connect", "Verbinden"), action: connect).buttonStyle(FlatButton(isMain: true)).keyboardShortcut(.defaultAction).disabled(password.isEmpty)
             }
         }
         .padding(22)
@@ -310,11 +312,11 @@ struct TransferPanel: View {
             } else { VStack(spacing: 14) { rows } }
             HStack(spacing: 2) {
                 if center.items.count > 1 {
-                    Button(isOpen ? "Weniger zeigen" : "Alle zeigen", systemImage: isOpen ? "chevron.down" : "list.bullet") { isOpen.toggle() }
-                        .help(isOpen ? "Weniger zeigen" : "Alle \(center.items.count) zeigen")
+                    Button(isOpen ? L("Show less", "Weniger zeigen") : L("Show all", "Alle zeigen"), systemImage: isOpen ? "chevron.down" : "list.bullet") { isOpen.toggle() }
+                        .help(isOpen ? L("Show less", "Weniger zeigen") : L("Show all \(center.items.count)", "Alle \(center.items.count) zeigen"))
                 }
                 if center.active.count < center.items.count {
-                    Button("Fertige ausblenden", systemImage: "checkmark.circle") { center.clearFinished() }.help("Fertige ausblenden")
+                    Button(L("Hide finished", "Fertige ausblenden"), systemImage: "checkmark.circle") { center.clearFinished() }.help(L("Hide finished", "Fertige ausblenden"))
                 }
             }
             .buttonStyle(IconButton()).frame(height: 40)
@@ -338,7 +340,7 @@ private struct TransferRow: View {
                     .overlay { Image(systemName: symbol).font(.system(size: 15, weight: .medium)).foregroundStyle(isFailed ? Ink.alarm : item.state == .cancelled ? Ink.dim : Ink.greenText) }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
-                    Text((item.isUpload ? "nach " : "von ") + item.serverName).font(.system(size: 12)).foregroundStyle(Ink.dim).lineLimit(1)
+                    Text((item.isUpload ? L("to ", "nach ") : L("from ", "von ")) + item.serverName).font(.system(size: 12)).foregroundStyle(Ink.dim).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
@@ -353,9 +355,9 @@ private struct TransferRow: View {
                 if item.isActive { ProgressLine(value: item.progress.fraction) }
             }
             if item.isActive {
-                Button("Übertragung abbrechen", systemImage: "xmark") { item.stop.set() }.buttonStyle(IconButton()).help("Übertragung abbrechen")
+                Button(L("Cancel transfer", "Übertragung abbrechen"), systemImage: "xmark") { item.stop.set() }.buttonStyle(IconButton()).help(L("Cancel transfer", "Übertragung abbrechen"))
             } else if let url = item.result, item.state == .done {
-                Button("Im Finder zeigen") { NSWorkspace.shared.activateFileViewerSelecting([url]) }.buttonStyle(FlatButton(isSmall: true))
+                Button(L("Show in Finder", "Im Finder zeigen")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }.buttonStyle(FlatButton(isSmall: true))
             }
         }
     }

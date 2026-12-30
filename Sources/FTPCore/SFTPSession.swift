@@ -46,7 +46,7 @@ final class SFTPSession: RemoteSession {
         } else {
             let key = (server.keyPath as NSString).expandingTildeInPath
             guard FileManager.default.isReadableFile(atPath: key) else {
-                throw FTPError.local("Die Schlüsseldatei ist nicht lesbar: \(server.keyPath)")
+                throw FTPError.local(L("The key file cannot be read: \(server.keyPath)", "Die Schlüsseldatei ist nicht lesbar: \(server.keyPath)"))
             }
             options += ["IdentitiesOnly=yes", "PreferredAuthentications=publickey"]
             arguments += ["-i", key]
@@ -74,7 +74,7 @@ final class SFTPSession: RemoteSession {
             hello.put(UInt32(3))
             try send(hello)
             var reply = try receive()
-            guard reply.type == 2 else { throw FTPError.connection("Unerwartete Antwort des Servers.") }
+            guard reply.type == 2 else { throw FTPError.connection(L("Unexpected answer from the server.", "Unerwartete Antwort des Servers.")) }
             _ = try reply.uint32()
             while !reply.atEnd {
                 let name = try reply.string()
@@ -98,11 +98,11 @@ final class SFTPSession: RemoteSession {
             return .unknownHostKey(try KnownHosts.scan(host: server.host, port: server.port))
         }
         if text.contains("Permission denied") || text.contains("Too many authentication failures") { return .signInFailed }
-        if text.contains("Could not resolve hostname") { return .connection("Die Adresse \(server.host) wurde nicht gefunden.") }
-        if text.contains("Connection refused") { return .connection("Der Server nimmt auf Port \(server.port) keine Verbindung an.") }
-        if text.contains("timed out") { return .connection("Der Server antwortet nicht.") }
-        if text.contains("subsystem request failed") { return .connection("Der Server bietet kein SFTP an.") }
-        let line = text.split(separator: "\n").last.map(String.init) ?? "Die Verbindung wurde getrennt."
+        if text.contains("Could not resolve hostname") { return .connection(L("The address \(server.host) was not found.", "Die Adresse \(server.host) wurde nicht gefunden.")) }
+        if text.contains("Connection refused") { return .connection(L("The server does not accept connections on port \(server.port).", "Der Server nimmt auf Port \(server.port) keine Verbindung an.")) }
+        if text.contains("timed out") { return .connection(L("The server does not answer.", "Der Server antwortet nicht.")) }
+        if text.contains("subsystem request failed") { return .connection(L("The server does not offer SFTP.", "Der Server bietet kein SFTP an.")) }
+        let line = text.split(separator: "\n").last.map(String.init) ?? L("The connection was closed.", "Die Verbindung wurde getrennt.")
         return .connection(line)
     }
 
@@ -123,7 +123,7 @@ final class SFTPSession: RemoteSession {
                 if status == 1 { break }
                 throw problem(status, try? reply.string(), folder)
             }
-            guard reply.type == 104 else { throw FTPError.connection("Unerwartete Antwort des Servers.") }
+            guard reply.type == 104 else { throw FTPError.connection(L("Unexpected answer from the server.", "Unerwartete Antwort des Servers.")) }
             for _ in 0..<(try reply.uint32()) {
                 let name = try reply.string()
                 _ = try reply.data()
@@ -282,13 +282,13 @@ final class SFTPSession: RemoteSession {
                 throw problem(status, text, path)
             }
             let data = try reply.data()
-            guard !data.isEmpty, data.count <= next.size else { throw FTPError.connection("Unerwartete Antwort des Servers.") }
+            guard !data.isEmpty, data.count <= next.size else { throw FTPError.connection(L("Unexpected answer from the server.", "Unerwartete Antwort des Servers.")) }
             do {
                 try target.seek(toOffset: next.offset)
                 try target.write(contentsOf: data)
             } catch {
                 try drain()
-                throw FTPError.local("Schreiben auf dem Mac ging nicht: \(error.localizedDescription)")
+                throw FTPError.local(L("Could not write on this Mac: \(error.localizedDescription)", "Schreiben auf dem Mac ging nicht: \(error.localizedDescription)"))
             }
             received += Int64(data.count)
             // A server may send less than asked for. Fetch the rest of this piece.
@@ -342,7 +342,7 @@ final class SFTPSession: RemoteSession {
         try send(request)
         var reply = try receive(id)
         let status = try reply.uint32()
-        if status != 0 { throw problem(status, try? reply.string(), "Datei abschließen") }
+        if status != 0 { throw problem(status, try? reply.string(), L("finish the file", "Datei abschließen")) }
     }
 
     private func command(_ type: UInt8, _ path: String, _ more: (inout Packet) -> Void = { _ in }) throws {
@@ -360,8 +360,8 @@ final class SFTPSession: RemoteSession {
         switch status {
         case 2: .notFound(path)
         case 3: .denied(path)
-        case 6, 7: .connection("Die Verbindung wurde getrennt.")
-        default: .server("\(text.flatMap { $0.isEmpty ? nil : $0 } ?? "Fehler \(status)") (\(path))")
+        case 6, 7: .connection(L("The connection was closed.", "Die Verbindung wurde getrennt."))
+        default: .server("\(text.flatMap { $0.isEmpty ? nil : $0 } ?? L("Error \(status)", "Fehler \(status)")) (\(path))")
         }
     }
 
@@ -369,7 +369,7 @@ final class SFTPSession: RemoteSession {
 
     private func send(_ packet: Packet) throws {
         do { try input.fileHandleForWriting.write(contentsOf: packet.framed()) } catch {
-            throw FTPError.connection("Die Verbindung wurde getrennt.")
+            throw FTPError.connection(L("The connection was closed.", "Die Verbindung wurde getrennt."))
         }
     }
 
@@ -379,14 +379,14 @@ final class SFTPSession: RemoteSession {
         while true {
             let head = try readExactly(4)
             let length = head.reduce(0) { $0 << 8 | Int($1) }
-            guard length > 0, length <= 4 * 1024 * 1024 else { throw FTPError.connection("Unerwartete Antwort des Servers.") }
+            guard length > 0, length <= 4 * 1024 * 1024 else { throw FTPError.connection(L("Unexpected answer from the server.", "Unerwartete Antwort des Servers.")) }
             var packet = Packet(received: try readExactly(length))
             guard let expected else { return packet }
             let id = try packet.uint32()
             if id == expected { return packet }
             guard earlyReplies.count < Self.window * 2 else {
                 close()
-                throw FTPError.connection("Unerwartete Antworten des Servers.")
+                throw FTPError.connection(L("Unexpected answers from the server.", "Unerwartete Antworten des Servers."))
             }
             earlyReplies[id] = packet
         }
@@ -396,7 +396,7 @@ final class SFTPSession: RemoteSession {
         var data = Data()
         while data.count < count {
             guard let part = try? output.fileHandleForReading.read(upToCount: count - data.count), !part.isEmpty else {
-                throw FTPError.connection("Die Verbindung wurde getrennt.")
+                throw FTPError.connection(L("The connection was closed.", "Die Verbindung wurde getrennt."))
             }
             data.append(part)
         }
@@ -470,7 +470,7 @@ private struct Packet {
     }
 
     private mutating func take(_ count: Int) throws -> Data {
-        guard count >= 0, position + count <= body.count else { throw FTPError.connection("Unvollständige Antwort des Servers.") }
+        guard count >= 0, position + count <= body.count else { throw FTPError.connection(L("Incomplete answer from the server.", "Unvollständige Antwort des Servers.")) }
         defer { position += count }
         return body.subdata(in: position..<(position + count))
     }

@@ -91,7 +91,7 @@ final class Approval {
     private func form(_ question: String, _ folder: String?) -> JSON {
         var fields: JSON = [:]
         if let folder {
-            fields["ordner"] = ["type": "string", "title": "Ordner auf dem Server", "description": "Stimmt er nicht, ändere ihn hier.",
+            fields["folder"] = ["type": "string", "title": L("Folder on the server", "Ordner auf dem Server"), "description": L("If it is not the right one, change it here.", "Stimmt er nicht, ändere ihn hier."),
                                 "default": folder, "minLength": 1, "maxLength": 1000] as JSON
         }
         return ["mode": "form", "message": question, "requestedSchema": ["type": "object", "properties": fields] as JSON]
@@ -101,7 +101,7 @@ final class Approval {
         switch response?["action"] as? String {
         case "accept":
             guard !plan.folder.isEmpty else { return nil }
-            let typed = ((response?["content"] as? JSON)?["ordner"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let typed = ((response?["content"] as? JSON)?["folder"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             return typed.isEmpty ? plan.folder : typed
         case "decline":
             throw Refused(text: "The user said no. Nothing was changed. Ask what they want instead; do not try the same again unless they ask.")
@@ -129,6 +129,6 @@ final class Approval {
     }
 
     static func list(_ names: [String]) -> String {
-        names.prefix(6).map { "„\(clean($0))“" }.joined(separator: ", ") + (names.count > 6 ? " und \(names.count - 6) weitere" : "")
+        names.prefix(6).map { L("“\(clean($0))”", "„\(clean($0))“") }.joined(separator: ", ") + (names.count > 6 ? L(" and \(names.count - 6) more", " und \(names.count - 6) weitere") : "")
     }
 }

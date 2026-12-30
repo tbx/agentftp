@@ -16,7 +16,7 @@ struct FileTable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let c = context.coordinator
-        let (scroll, table) = KeyTable.make("Dateien auf dem Server")
+        let (scroll, table) = KeyTable.make(L("Files on the server", "Dateien auf dem Server"))
         table.dataSource = c
         table.delegate = c
         table.target = c
@@ -120,7 +120,7 @@ struct FileTable: NSViewRepresentable {
         }
 
         nonisolated func filePromiseProvider(_ provider: NSFilePromiseProvider, fileNameForType fileType: String) -> String {
-            (provider.userInfo as? RemoteItem)?.name ?? "Datei"
+            (provider.userInfo as? RemoteItem)?.name ?? L("File", "Datei")
         }
 
         nonisolated func operationQueue(for provider: NSFilePromiseProvider) -> OperationQueue { promiseQueue }
@@ -170,7 +170,7 @@ struct FileTable: NSViewRepresentable {
             }
             group.notify(queue: .main) {
                 MainActor.assumeIsolated {
-                    if collected.failed > 0 { browser.problem = "\(collected.failed) Objekte hat die andere App nicht geliefert." }
+                    if collected.failed > 0 { browser.problem = L("The other app did not deliver \(collected.failed) items.", "\(collected.failed) Objekte hat die andere App nicht geliefert.") }
                     guard !collected.urls.isEmpty else { return }
                     Task { await browser.upload(collected.urls, to: destination, temporary: temporary) }
                 }
@@ -199,24 +199,24 @@ struct FileTable: NSViewRepresentable {
             let browser = browser
             let clicked = table.clickedRow
             guard rows.indices.contains(clicked) else {
-                add("Neuer Ordner", "folder.badge.plus") { browser.asksFolderName = true }
-                add("Aktualisieren", "arrow.clockwise") { Task { await browser.reload() } }
+                add(L("New folder", "Neuer Ordner"), "folder.badge.plus") { browser.asksFolderName = true }
+                add(L("Refresh", "Aktualisieren"), "arrow.clockwise") { Task { await browser.reload() } }
                 return
             }
             if !table.selectedRowIndexes.contains(clicked) { table.selectRowIndexes([clicked], byExtendingSelection: false) }
             let chosen = table.selectedRowIndexes.map { rows[$0] }
             if chosen.count == 1 {
-                add(chosen[0].opensAsFolder ? "Öffnen" : "Vorschau", chosen[0].opensAsFolder ? "folder" : "eye") { Task { await browser.open(chosen[0]) } }
+                add(chosen[0].opensAsFolder ? L("Open", "Öffnen") : L("Preview", "Vorschau"), chosen[0].opensAsFolder ? "folder" : "eye") { Task { await browser.open(chosen[0]) } }
             }
-            add("Herunterladen", "arrow.down.circle") { browser.download(chosen, to: .downloadsDirectory) }
+            add(L("Download", "Herunterladen"), "arrow.down.circle") { browser.download(chosen, to: .downloadsDirectory) }
             menu.addItem(.separator())
-            if chosen.count == 1 { add("Umbenennen …", "pencil") { browser.renaming = chosen[0] } }
-            add("Pfad kopieren", "doc.on.doc") {
+            if chosen.count == 1 { add(L("Rename …", "Umbenennen …"), "pencil") { browser.renaming = chosen[0] } }
+            add(L("Copy path", "Pfad kopieren"), "doc.on.doc") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(chosen.map(\.path).joined(separator: "\n"), forType: .string)
             }
             menu.addItem(.separator())
-            add("Löschen …", "trash") { browser.deleting = chosen }
+            add(L("Delete …", "Löschen …"), "trash") { browser.deleting = chosen }
         }
     }
 }
@@ -281,7 +281,7 @@ final class FileCell: NSTableCellView {
     }
 
     func show(_ name: String, isFolder: Bool) {
-        symbol.image = NSImage(systemSymbolName: name, accessibilityDescription: isFolder ? "Ordner" : "Datei")
+        symbol.image = NSImage(systemSymbolName: name, accessibilityDescription: isFolder ? L("Folder", "Ordner") : L("File", "Datei"))
         symbol.contentTintColor = NSColor(isFolder ? Ink.greenText : Ink.dim)
     }
 }
@@ -297,7 +297,7 @@ final class KeyTable: NSTableView {
 
     static func make(_ label: String) -> (NSScrollView, KeyTable) {
         let table = KeyTable()
-        for (id, title, width) in [("name", "Name", 120.0), ("size", "Größe", FileTable.sizeWidth), ("date", "Geändert", FileTable.dateWidth)] {
+        for (id, title, width) in [("name", "Name", 120.0), ("size", L("Size", "Größe"), FileTable.sizeWidth), ("date", L("Modified", "Geändert"), FileTable.dateWidth)] {
             let column = NSTableColumn(identifier: .init(id))
             column.title = title
             column.width = width
@@ -340,7 +340,7 @@ final class KeyTable: NSTableView {
         case "size":
             cell.textField?.stringValue = item.opensAsFolder ? "" : item.size.formatted(.byteCount(style: .file))
         default:
-            cell.textField?.stringValue = item.modified?.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().hour(.twoDigits(amPM: .omitted)).minute()) ?? ""
+            cell.textField?.stringValue = item.modified?.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().hour(.defaultDigits(amPM: .abbreviated)).minute()) ?? ""
         }
         return cell
     }

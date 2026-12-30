@@ -33,7 +33,7 @@ final class FTPSession: RemoteSession {
 
     func connect() throws -> String {
         _ = Self.globalStart
-        guard let new = curl_easy_init() else { throw FTPError.connection("curl startet nicht.") }
+        guard let new = curl_easy_init() else { throw FTPError.connection(L("curl does not start.", "curl startet nicht.")) }
         curl = OpaquePointer(new)
         do { try run(folder: nil) { _ in } } catch FTPError.untrustedCertificate {
             throw FTPError.untrustedCertificate(try readCertificate())
@@ -125,7 +125,7 @@ final class FTPSession: RemoteSession {
             let part = Data(bytes: data!, count: size * count)
             if let target = c.target {
                 do { try target.write(contentsOf: part) } catch {
-                    c.localProblem = "Schreiben auf dem Mac ging nicht: \(error.localizedDescription)"
+                    c.localProblem = L("Could not write on this Mac: \(error.localizedDescription)", "Schreiben auf dem Mac ging nicht: \(error.localizedDescription)")
                     return 0
                 }
             } else {
@@ -141,7 +141,7 @@ final class FTPSession: RemoteSession {
                 part.copyBytes(to: UnsafeMutableRawBufferPointer(start: data, count: part.count))
                 return part.count
             } catch {
-                c.localProblem = "Lesen auf dem Mac ging nicht: \(error.localizedDescription)"
+                c.localProblem = L("Could not read on this Mac: \(error.localizedDescription)", "Lesen auf dem Mac ging nicht: \(error.localizedDescription)")
                 return Int(CURL_READFUNC_ABORT)
             }
         }, pointer)
@@ -167,10 +167,10 @@ final class FTPSession: RemoteSession {
         case CURLE_PEER_FAILED_VERIFICATION, CURLE_SSL_CACERT_BADFILE:
             return .untrustedCertificate(CertificateInfo(subject: "", fingerprint: "", pin: ""))
         case CURLE_SSL_PINNEDPUBKEYNOTMATCH: return .changedCertificate
-        case CURLE_COULDNT_RESOLVE_HOST: return .connection("Die Adresse \(server.host) wurde nicht gefunden.")
-        case CURLE_COULDNT_CONNECT: return .connection("Der Server nimmt auf Port \(server.port) keine Verbindung an.")
-        case CURLE_OPERATION_TIMEDOUT: return .connection("Der Server antwortet nicht.")
-        case CURLE_USE_SSL_FAILED: return .connection("Der Server bietet keine Verschlüsselung an.")
+        case CURLE_COULDNT_RESOLVE_HOST: return .connection(L("The address \(server.host) was not found.", "Die Adresse \(server.host) wurde nicht gefunden."))
+        case CURLE_COULDNT_CONNECT: return .connection(L("The server does not accept connections on port \(server.port).", "Der Server nimmt auf Port \(server.port) keine Verbindung an."))
+        case CURLE_OPERATION_TIMEDOUT: return .connection(L("The server does not answer.", "Der Server antwortet nicht."))
+        case CURLE_USE_SSL_FAILED: return .connection(L("The server does not offer encryption.", "Der Server bietet keine Verschlüsselung an."))
         case CURLE_REMOTE_FILE_NOT_FOUND: return .notFound(what)
         case CURLE_REMOTE_ACCESS_DENIED: return .notFound(what)
         default: break
@@ -196,7 +196,7 @@ final class FTPSession: RemoteSession {
                 entry = current.pointee.next
             }
         }
-        throw FTPError.connection("Das Zertifikat des Servers ist nicht gültig und ließ sich nicht lesen.")
+        throw FTPError.connection(L("The server’s certificate is not valid and could not be read.", "Das Zertifikat des Servers ist nicht gültig und ließ sich nicht lesen."))
     }
 
     // MARK: Folders
@@ -265,7 +265,7 @@ final class FTPSession: RemoteSession {
     /// A line break in a name would let it smuggle in further FTP commands.
     private func checked(_ path: String) throws -> String {
         guard !path.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else {
-            throw FTPError.local("Der Name enthält unzulässige Zeichen.")
+            throw FTPError.local(L("The name contains characters that are not allowed.", "Der Name enthält unzulässige Zeichen."))
         }
         return path
     }
@@ -424,7 +424,7 @@ enum Certificates {
         guard let der = Data(base64Encoded: base64), let certificate = SecCertificateCreateWithData(nil, der as CFData),
               let spki = publicKeyInfo(der) else { return nil }
         let fingerprint = SHA256.hash(data: der).map { String(format: "%02X", $0) }.joined(separator: ":")
-        return CertificateInfo(subject: SecCertificateCopySubjectSummary(certificate) as String? ?? "ohne Namen",
+        return CertificateInfo(subject: SecCertificateCopySubjectSummary(certificate) as String? ?? L("no name", "ohne Namen"),
                                fingerprint: fingerprint,
                                pin: "sha256//" + Data(SHA256.hash(data: spki)).base64EncodedString())
     }

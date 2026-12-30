@@ -3,5 +3,5 @@
 public enum Brand {
     public static let name = "AgentFTP"
     public static let id = "agentftp"
-    public static let version = "0.2.1"
+    public static let version = "0.3.0"
 }
