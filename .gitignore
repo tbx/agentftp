@@ -1,0 +1,6 @@
+.build/
+dist/
+_old/
+.DS_Store
+# Working notes, kept on the Mac mini only
+UEBERGABE.md
