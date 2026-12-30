@@ -5,7 +5,8 @@ files = [app]
 symlinks = {"Applications": "/Applications"}
 icon = app + "/Contents/Resources/AppIcon.icns"
 background = defines["background"]
-window_rect = ((240, 200), (640, 400))
+# The height includes the title bar, about 32. The picture is a little taller, so no edge shows.
+window_rect = ((240, 200), (640, 432))
 default_view = "icon-view"
 show_status_bar = show_tab_view = show_toolbar = show_pathbar = show_sidebar = False
 icon_size = 112
