@@ -4,7 +4,7 @@ An FTP program for the Mac that Claude can use too. SFTP, FTPS and FTP, one file
 
 ![AgentFTP with a folder on a server](docs/app.png)
 
-**Website:** https://leingruber.com/agentftp/ · **Manual:** https://leingruber.com/agentftp/docs.html
+**Website:** https://leingruber.com/agentftp/ · **Manual:** https://leingruber.com/agentftp/docs/
 
 - Several servers in one list, passwords only in the macOS keychain.
 - Transfers go on by themselves after a broken connection. No half photos on the server.
