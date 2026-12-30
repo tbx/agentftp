@@ -77,7 +77,7 @@ enum DebugSnapshot {
             await snap("6-drop")
             browser.isDropTarget = false
             // Double view: up and down between a folder on this Mac and the server.
-            let here = URL(fileURLWithPath: folder + "/Fotos Sommerfest")
+            let here = URL(fileURLWithPath: folder + "/Bilder/Fotos Sommerfest")
             try? FileManager.default.createDirectory(at: here.appending(path: "Auswahl"), withIntermediateDirectories: true)
             for i in 1...9 { try? Data(count: 2_000_000 + i * 310_000).write(to: here.appending(path: "Fest_0\(i).jpg")) }
             for name in [".DS_Store", ".htaccess"] { try? Data("x".utf8).write(to: here.appending(path: name)) }

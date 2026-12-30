@@ -168,6 +168,10 @@ struct ClaudeHelp: View {
 
     private func install() {
         guard let claudeApp else { return }
+        guard !ClaudeExtension.isTemporaryPlace(program) else {
+            problem = "Zieh \(Brand.name) zuerst in den Ordner „Programme“ und öffne es von dort. Sonst findet Claude es später nicht mehr."
+            return
+        }
         do {
             let icon = NSApp.applicationIconImage.flatMap { image -> Data? in
                 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 512, pixelsHigh: 512, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,

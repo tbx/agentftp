@@ -245,6 +245,37 @@ final class Client {
         return (result["isError"] as? Bool ?? true, text)
     }
 }
+/// Runs the start script of the extension with a stand-in for the app.
+func startScript(_ program: String, home: URL) throws -> (status: Int32, out: String, err: String) {
+    let place = home.appending(path: "ext"), run = Process(), out = Pipe(), err = Pipe(), unzip = Process()
+    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+    unzip.arguments = ["-q", try ClaudeExtension.make(program: program, icon: nil).path, "-d", place.path]
+    try unzip.run(); unzip.waitUntilExit()
+    run.executableURL = URL(fileURLWithPath: "/bin/sh")
+    run.arguments = [place.appending(path: "server/start.sh").path]
+    run.environment = ["FTPTOOL_HOME": home.path, "HOME": home.path, "PATH": "/usr/bin:/bin"]
+    run.standardInput = FileHandle.nullDevice; run.standardOutput = out; run.standardError = err
+    try run.run(); run.waitUntilExit()
+    return (run.terminationStatus, String(decoding: out.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self), String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self))
+}
+let standIn = work.appending(path: "stand in's"), startHome = work.appending(path: "start1"), startHome2 = work.appending(path: "start2")
+try "#!/bin/sh\nif [ -e \"$HOME/second\" ]; then echo runs $1; exit 0; fi\ntouch \"$HOME/second\"; kill -9 $$\n".write(to: standIn, atomically: true, encoding: .utf8)
+try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: standIn.path)
+for folder in [startHome, startHome2] { try fm.createDirectory(at: folder, withIntermediateDirectories: true) }
+let killed = try startScript(standIn.path, home: startHome)
+check("beim Start gestoppt: noch einmal \(killed)", killed.status == 0 && killed.out == "runs --mcp\n" && killed.err.contains("137") && fm.fileExists(atPath: startHome.appending(path: "claude-start.txt").path))
+try "#!/bin/sh\nexit 7\n".write(to: standIn, atomically: true, encoding: .utf8)
+try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: standIn.path)
+let failed = try startScript(standIn.path, home: startHome2)
+check("Fehler beim Start wird gemeldet \(failed)", failed.status == 7 && failed.err.contains("status 7"))
+let startHome3 = work.appending(path: "start3"), mark = Process()
+try fm.createDirectory(at: startHome3, withIntermediateDirectories: true)
+mark.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
+mark.arguments = ["-w", "com.apple.quarantine", "0081;00000000;Safari;", standIn.path]
+try mark.run(); mark.waitUntilExit()
+let blocked = try startScript(standIn.path, home: startHome3)
+check("nicht freigegebene Fassung wird gemeldet \(blocked)", blocked.err.contains("not cleared") && !failed.err.contains("not cleared"))
+check("vorläufige Orte", ClaudeExtension.isTemporaryPlace("/private/var/folders/x/AppTranslocation/1/d/AgentFTP.app/x") && !ClaudeExtension.isTemporaryPlace("/Applications/AgentFTP.app/x"))
 var one = sftp, two = server("ftp", .ftp), three = tls
 one.id = UUID(); one.claude = .full
 two.id = UUID(); two.claude = .upload

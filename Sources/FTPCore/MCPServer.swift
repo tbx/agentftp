@@ -43,6 +43,7 @@ public final class MCPServer {
 
     public func run() {
         signal(SIGPIPE, SIG_IGN)
+        Storage.logClaude("Started, version \(Brand.version): \(Bundle.main.executablePath ?? "?")")
         while let line = readLine(strippingNewline: true) {
             guard !line.isEmpty else { continue }
             guard let message = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? JSON else {

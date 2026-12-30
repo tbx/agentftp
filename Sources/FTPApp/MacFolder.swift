@@ -6,7 +6,14 @@ import SwiftUI
 /// A folder on this Mac, for the double view. Only shows and hands over files: renaming and deleting stay with the Finder.
 @MainActor @Observable
 final class MacFolder {
-    private(set) var folder = FileManager.default.homeDirectoryForCurrentUser
+    private(set) var folder = home
+    /// Pictures of the app must not show the folders of whoever takes them.
+    static let home: URL = {
+        #if DEBUG
+        if let pictures = ProcessInfo.processInfo.environment["FTPTOOL_SNAP"] { return URL(fileURLWithPath: pictures + "/Bilder") }
+        #endif
+        return FileManager.default.homeDirectoryForCurrentUser
+    }()
     private(set) var items: [RemoteItem] = []
     private(set) var isLoading = false
     private(set) var unreadable: String?
@@ -25,7 +32,7 @@ final class MacFolder {
 
     /// From the home folder down, or from the top of the disk for everything else.
     var steps: [(name: String, path: String)] {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path, path = folder.path
+        let home = Self.home.path, path = folder.path
         let isHome = path == home || path.hasPrefix(home + "/")
         var step = isHome ? home : ""
         return [(Self.name(URL(fileURLWithPath: isHome ? home : "/")), isHome ? home : "/")]

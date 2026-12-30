@@ -33,17 +33,45 @@ public enum ClaudeExtension {
         return file
     }
 
+    /// From these places the app may vanish or be locked by macOS, so Claude could not start it later.
+    public static func isTemporaryPlace(_ program: String) -> Bool {
+        ["/AppTranslocation/", "/Downloads/", "/.Trash/"].contains { program.contains($0) } || program.hasPrefix("/Volumes/")
+    }
+
     /// Looks where the app was, then where apps usually are, then asks Spotlight. So moving the app does no harm.
+    /// Everything that goes wrong ends up in Claude's log (stderr) and in claude-start.txt.
     private static func script(_ program: String) -> String {
         let quoted = "'" + program.replacingOccurrences(of: "'", with: "'\\''") + "'"
         return """
         #!/bin/sh
+        folder="${FTPTOOL_HOME:-$HOME/Library/Application Support/\(Brand.id)}"
+        say() {
+            echo "\(Brand.name): $1" >&2
+            mkdir -p "$folder" 2>/dev/null && echo "$(date '+%Y-%m-%d %H:%M:%S') $1" >> "$folder/claude-start.txt"
+        }
+        start() {
+            # A new version from the internet waits for the user's yes. macOS asks when the user opens it, not reliably when Claude does.
+            mark=$(/usr/bin/xattr -p com.apple.quarantine "$1" 2>/dev/null | cut -d';' -f1)
+            [ -n "$mark" ] && [ $((0x$mark & 0x40)) -eq 0 ] && say "macOS has not cleared this version yet. Open \(Brand.name) once yourself, then restart Claude."
+            for try in 1 2; do
+                begin=$(date +%s)
+                "$1" --mcp
+                status=$?
+                [ $status -eq 0 ] && exit 0
+                say "Ended with status $status: $1"
+                [ $status -eq 137 ] && say "macOS stopped the app. Open \(Brand.name) once yourself, then restart Claude."
+                # Only a program that was stopped right at the start has not read anything yet and can be started again.
+                [ $status -ge 128 ] && [ $(($(date +%s) - begin)) -le 2 ] || exit $status
+                sleep 1
+            done
+            exit $status
+        }
         for program in \(quoted) "/Applications/\(Brand.name).app/Contents/MacOS/\(Brand.id)" "$HOME/Applications/\(Brand.name).app/Contents/MacOS/\(Brand.id)"; do
-            [ -x "$program" ] && exec "$program" --mcp
+            [ -x "$program" ] && start "$program"
         done
         app=$(/usr/bin/mdfind "kMDItemCFBundleIdentifier == 'com.leingruberconsulting.\(Brand.id)'" | /usr/bin/head -n 1)
-        [ -n "$app" ] && exec "$app/Contents/MacOS/\(Brand.id)" --mcp
-        echo "\(Brand.name) was not found on this Mac." >&2
+        [ -n "$app" ] && start "$app/Contents/MacOS/\(Brand.id)"
+        say "The app was not found on this Mac. Put it into Applications and click \\"In Claude installieren\\" there again."
         exit 1
 
         """

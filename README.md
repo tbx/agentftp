@@ -30,6 +30,7 @@ Swift, no third-party packages, no Xcode needed (Command Line Tools are enough).
 - Uploads go to a temporary name and are renamed at the end, so a broken connection never leaves half a photo.
 - `SteadySession` connects again after a break and goes on with the current file: transfers try for about a minute, browsing once. The half file of the broken attempt is removed afterwards. Checks: `Tests/bigupload.py`, `Tests/cutftp.py`.
 - `ClaudeExtension` makes the `.mcpb` file for the Claude app when the user clicks the button. It only holds a script that finds and starts the installed app. The MCP checks start the server through it.
+- After an update the user has to open the app once before Claude starts it. Otherwise macOS holds back the unknown version. Start problems are logged in Claude's log and in `claude-start.txt`.
 - FTP: `MLSD` can show a link as a folder. Deleting therefore uses `LIST`, which shows links.
 - FTPS: if a server refuses the data connection, the session switches to TLS 1.2, because the macOS library cannot resume TLS 1.3 sessions and many servers insist on it.
 - `Approval` asks the user inside the MCP client before uploads, replacing, moving and deleting: as a form (elicitation, current and older protocol) or, without form support, as a chat question with a one-time code.
