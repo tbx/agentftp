@@ -16,8 +16,8 @@ The app speaks English and German. It follows the language of macOS, or your cho
 ## Install
 You need a Mac with an Apple chip (M1 or newer) and macOS 26 or newer.
 
-1. Download the ZIP from the [latest release](https://github.com/tbx/agentftp/releases/latest) and open it.
-2. Drag AgentFTP into the Applications folder and open it. macOS says that it could not check the app. Click **Done**, not “Move to Trash”.
+1. Download [AgentFTP.dmg](https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.dmg) and open it. [AgentFTP.zip](https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.zip) holds the same app.
+2. Drag AgentFTP into the Applications folder and open it from there. macOS says that it could not check the app. Click **Done**, not “Move to Trash”.
 3. Open **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway** next to the message about AgentFTP. Confirm with your login password.
 
 The button is only there for about an hour after you tried to open the app. macOS warns because AgentFTP is not notarized by Apple, which is a paid check for developers. Only continue if you trust the source: read the code, compare the SHA-256 in the release, or build the app yourself.
@@ -37,6 +37,7 @@ Claude never gets your password. It does see the names, addresses and file lists
 Swift, no third-party packages, no Xcode needed (Command Line Tools are enough).
 
     ./scripts/build-app.sh          # builds dist/AgentFTP.app
+    ./scripts/release.sh <folder>   # app as AgentFTP.dmg and AgentFTP.zip with SHA-256, needs uv
     ./scripts/check.sh              # all checks in both languages against local throwaway servers, needs uv, about 25 seconds
     .build/debug/FTPCheck --public  # FTPS with a real certificate, against test.rebex.net
 
