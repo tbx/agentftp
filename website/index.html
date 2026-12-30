@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>AgentFTP: FTP-Programm für den Mac, auch für Claude</title>
+<meta name="claude:search" content="Entwurf der Produkt-Website für AgentFTP, ein Dateiprogramm für den Mac mit eingebautem Zugang für Claude. Besucher probieren aus, was Claude je nach Freigabe auf einem Server darf, und beantworten die Rückfragen. Dazu Anleitung und Datenschutz. Dunkler Einstieg mit fliegenden Fotos, schmale fette Überschriften, grünes Band. Landingpage, FTP-Client, SFTP, MCP.">
+<meta name="description" content="FTP-Programm für den Mac mit eingebautem MCP-Server: Zieh Dateien selbst auf den Server oder lass Claude das machen. Für SFTP, FTPS und FTP.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://leingruber.com/agentftp/">
+<meta name="theme-color" content="#0f7a31">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentFTP">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://leingruber.com/agentftp/">
+<meta property="og:title" content="Sag Claude, was auf den Server soll.">
+<meta property="og:description" content="FTP-Programm für den Mac mit eingebautem MCP-Server: Zieh Dateien selbst auf den Server oder lass Claude das machen. Für SFTP, FTPS und FTP.">
+<meta property="og:image" content="https://leingruber.com/agentftp/images/teilen.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentFTP, FTP-Programm für den Mac. Daneben das Programmfenster mit einem Ordner voller Fotos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="images/app-symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://leingruberconsulting.com/#organization",
+   "name": "Leingruber Consulting",
+   "url": "https://leingruberconsulting.com/"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://leingruber.com/agentftp/#app",
+   "name": "AgentFTP",
+   "url": "https://leingruber.com/agentftp/",
+   "description": "FTP-Programm für den Mac mit eingebautem MCP-Server für Claude. SFTP, FTPS und FTP, mit eigenen Rechten für jeden Server.",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "macOS 26 oder neuer",
+   "processorRequirements": "Apple-Chip (M1 oder neuer)",
+   "softwareVersion": "0.2.1",
+   "inLanguage": "de",
+   "image": "https://leingruber.com/agentftp/images/teilen.jpg",
+   "screenshot": [
+    "https://leingruber.com/agentftp/images/app-hell.webp",
+    "https://leingruber.com/agentftp/images/doppelansicht-hell.webp"
+   ],
+   "featureList": [
+    "SFTP, FTPS und FTP",
+    "Dateien und Ordner hineinziehen und herausziehen",
+    "Doppelansicht mit Mac und Server",
+    "Eigene Rechte für Claude pro Server",
+    "Rückfrage, bevor Claude etwas verändert",
+    "Weitermachen nach einem Verbindungsabbruch"
+   ],
+   "softwareHelp": {
+    "@id": "https://leingruber.com/agentftp/doku.html#webpage"
+   },
+   "publisher": {
+    "@id": "https://leingruberconsulting.com/#organization"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://leingruber.com/agentftp/#webpage",
+   "url": "https://leingruber.com/agentftp/",
+   "name": "AgentFTP: FTP-Programm für den Mac, auch für Claude",
+   "description": "FTP-Programm für den Mac mit eingebautem MCP-Server: Zieh Dateien selbst auf den Server oder lass Claude das machen. Für SFTP, FTPS und FTP.",
+   "inLanguage": "de",
+   "dateModified": "2026-12-30",
+   "about": {
+    "@id": "https://leingruber.com/agentftp/#app"
+   },
+   "publisher": {
+    "@id": "https://leingruberconsulting.com/#organization"
+   },
+   "mainEntity": {
+    "@id": "https://leingruber.com/agentftp/#app"
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="images/app-symbol.svg" alt="" width="40" height="40">AgentFTP</a>
+    <nav aria-label="Abschnitte">
+      <a href="#rechte">Claude</a>
+      <a href="#funktionen">Funktionen</a>
+      <a href="doku.html">Doku</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="stream" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h1>Sag Claude, was auf den Server soll.</h1>
+      <p class="lede">AgentFTP ist ein FTP-Programm für den Mac mit eingebautem Zugang für Claude. Zieh deine Dateien selbst auf den Server oder lass Claude das machen.</p>
+      <p class="cta"><a href="#rechte">Ausprobieren, was Claude darf</a></p>
+    </div>
+  </section>
+
+  <section id="rechte" class="band">
+    <div class="wrap">
+      <h2>Du bestimmst, was Claude darf.</h2>
+      <p class="lead">Für jeden Server einzeln. Neue Server sind für Claude gesperrt, bis du sie freigibst. Bevor Claude etwas verändert, fragt es dich.</p>
+
+      <div class="demo" id="demo">
+        <form>
+          <fieldset>
+            <legend>Claude darf auf diesem Server</legend>
+            <label><input type="radio" name="level" id="level-0" value="0"><span>Kein Zugriff</span></label>
+            <label><input type="radio" name="level" id="level-1" value="1"><span>Nur lesen</span></label>
+            <label><input type="radio" name="level" id="level-2" value="2" checked><span>Lesen und hochladen</span></label>
+            <label><input type="radio" name="level" id="level-3" value="3"><span>Alles, auch verschieben und löschen</span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Du sagst zu Claude</legend>
+            <label><input type="radio" name="ask" id="ask-list" value="list"><span>Was liegt auf dem Server?</span></label>
+            <label><input type="radio" name="ask" id="ask-upload" value="upload" checked><span>Lade den Ordner Sommerfest hoch.</span></label>
+            <label><input type="radio" name="ask" id="ask-delete" value="delete"><span>Lösche die alten Fotos.</span></label>
+          </fieldset>
+        </form>
+
+        <div class="stage">
+          <div class="window">
+            <div class="bar"><i></i><i></i><i></i><b>Meine Fotos</b></div>
+            <ul id="files">
+              <li><span class="icon folder"></span><b>galerie</b></li>
+              <li><span class="icon folder"></span><b>alte-fotos</b></li>
+              <li><span class="icon"></span><b>index.html</b></li>
+            </ul>
+          </div>
+          <div class="chat">
+            <p class="me" id="said">Lade den Ordner Sommerfest hoch.</p>
+            <p class="claude" id="answer" aria-live="polite">„Sommerfest“ nach „Meine Fotos“ hochladen, in den Ordner /fotos?</p>
+            <div class="reply" id="reply"><button type="button" data-yes>Ja</button><button type="button">Nein</button></div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Nachgestelltes Beispiel, kein Bild der App.</p>
+    </div>
+  </section>
+
+  <section id="passwort">
+    <div class="wrap">
+      <h2>Claude kennt dein Passwort nicht.</h2>
+      <p class="lead muted">Claude nennt nur den Namen des Servers. Die Anmeldung übernimmt AgentFTP mit dem Passwort aus deinem Schlüsselbund.</p>
+      <ol class="path">
+        <li><h3>Claude</h3><p>Sagt, welche Datei wohin soll, und stellt dir die Rückfrage.</p></li>
+        <li class="own"><h3>AgentFTP</h3><p>Prüft deine Freigabe, holt das Passwort und überträgt.</p></li>
+        <li><h3>Dein Server</h3><p>Bekommt die Dateien direkt von deinem Mac.</p></li>
+      </ol>
+      <p class="aside">Dazwischen gibt es keinen Dienst von uns. Du musst nichts hosten und kein Konto anlegen.</p>
+    </div>
+  </section>
+
+  <section id="funktionen">
+    <div class="wrap">
+      <h2>Auch ohne Claude ein schönes FTP-Programm.</h2>
+      <figure>
+        <picture class="hell">
+          <source media="(max-width: 600px)" srcset="images/app-hell-schmal.webp" width="1180" height="1440">
+          <img src="images/app-hell.webp" width="2240" height="1440" loading="lazy" alt="AgentFTP im hellen Modus: links vier Server, rechts der Ordner bilder mit Fotos. Zwei Dateien sind ausgewählt.">
+        </picture>
+        <picture class="dunkel">
+          <source media="(max-width: 600px)" srcset="images/app-dunkel-schmal.webp" width="1180" height="1440">
+          <img src="images/app-dunkel.webp" width="2240" height="1440" loading="lazy" alt="AgentFTP im dunklen Modus: links vier Server, rechts der Ordner bilder mit Fotos. Zwei Dateien sind ausgewählt.">
+        </picture>
+        <figcaption>Aufnahme aus der Entwicklung, mit Beispielservern.</figcaption>
+      </figure>
+      <div class="rows">
+        <article><h3>Ziehen und ablegen</h3><p>Ganze Ordner auf einmal, in beide Richtungen. Vom Finder ins Fenster und zurück.</p></article>
+        <article><h3>Mac und Server nebeneinander</h3><p>Auf Knopfdruck zeigt die Doppelansicht links deinen Mac und rechts den Server. Ohne sie bleibt das Fenster schlicht.</p></article>
+        <article><h3>Alle Server in einer Liste</h3><p>Einmal eintragen, dann reicht ein Klick. Jeder Server hat eigene Zugangsdaten und eigene Rechte für Claude.</p></article>
+        <article><h3>Macht nach einem Abbruch weiter</h3><p>Reißt die Verbindung ab, verbindet sich AgentFTP neu und setzt bei der angefangenen Datei wieder an. Halbe Dateien bleiben nicht unter ihrem richtigen Namen auf dem Server liegen.</p></article>
+        <article><h3>SFTP, FTPS und FTP</h3><p>SFTP mit Passwort oder SSH-Schlüssel. Bei einem unbekannten Server fragt AgentFTP nach, bevor es sich anmeldet.</p></article>
+        <article><h3>Ein Protokoll für Claude</h3><p>Was Claude auf deinen Servern verändert oder überträgt, steht in einer Textdatei auf deinem Mac.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="fragen">
+    <div class="wrap">
+      <h2>Fragen.</h2>
+      <div class="faq">
+        <details><summary>Ist AgentFTP ein MCP-Server?</summary><p>Ja, beides in einem: ein FTP-Programm mit Fenster und ein MCP-Server. MCP ist die Schnittstelle, über die Claude andere Programme benutzt. Der MCP-Server läuft auf deinem Mac, du musst dafür nichts online stellen.</p></details>
+        <details><summary>Wie verbinde ich Claude mit AgentFTP?</summary><p>In AgentFTP klickst du auf „In Claude installieren“ und bestätigst die Installation in der Claude-App. Für Claude Code zeigt AgentFTP den fertigen Befehl. <a href="doku.html#claude">Zur Anleitung</a></p></details>
+        <details><summary>Was bekommt Claude zu sehen?</summary><p>Die Namen der freigegebenen Server, ihre Adressen und Dateilisten und die Textdateien, die es dort für dich liest. Diese Inhalte gehen an Claude wie alles, was du im Chat schickst. Das Passwort gehört nicht dazu.</p></details>
+        <details><summary>Kann Claude etwas löschen?</summary><p>Nur mit der Stufe „Alles“, und dann fragt es zweimal. Auf dem Server gibt es keinen Papierkorb. Auch wenn vorhandene Dateien ersetzt werden, kommt eine zweite Rückfrage.</p></details>
+        <details><summary>Kann Claude jede Datei von meinem Mac hochladen?</summary><p>Nein. Versteckte Dateien und der Ordner Library, in dem Programme ihre Daten ablegen, sind über AgentFTP gesperrt.</p></details>
+        <details><summary>Welchen Mac brauche ich?</summary><p>Einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. Für iPhone, iPad und Windows gibt es AgentFTP nicht.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>AgentFTP ist noch in Arbeit.</h2>
+      <p class="lead">Den Download gibt es hier, sobald die App fertig getestet ist. Was schon geprüft ist, steht in der <a href="doku.html#stand">Doku</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ein Produkt von <a href="https://leingruberconsulting.com/de/">Leingruber Consulting</a></span>
+    <span>Claude ist eine Marke von Anthropic. AgentFTP ist ein unabhängiges Produkt.</span>
+    <span class="links"><a href="doku.html">Doku</a> <a href="datenschutz.html">Datenschutz</a> <a href="https://leingruberconsulting.com/de/impressum/">Impressum</a></span>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

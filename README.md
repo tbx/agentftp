@@ -23,6 +23,7 @@ Swift, no third-party packages, no Xcode needed (Command Line Tools are enough).
 ## Layout
 - `Sources/FTPCore`: everything without a window. `Brand.swift` holds the name. `SFTPSession` speaks SFTP through `/usr/bin/ssh`, `FTPSession` uses the system libcurl, `Transfer` moves files and folders, `MCPServer` is the MCP part.
 - `Sources/FTPApp`: the app (SwiftUI, file list in AppKit). `main.swift` also starts the MCP server (`--mcp`) and the password helper for ssh.
+- `website`: the website, a copy. The original is a folder next to this repository, `scripts/website.sh` brings changes over.
 - `Sources/FTPCheck`, `Tests/testserver.py`: checks and test servers.
 
 ## Things to know

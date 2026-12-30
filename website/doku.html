@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>AgentFTP Anleitung: einrichten und mit Claude verbinden</title>
+<meta name="description" content="AgentFTP auf dem Mac installieren, Server anlegen, mit Claude verbinden und festlegen, was Claude auf jedem Server darf. Mit Hilfe bei Problemen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://leingruber.com/agentftp/doku.html">
+<meta name="theme-color" content="#0f7a31">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentFTP">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://leingruber.com/agentftp/doku.html">
+<meta property="og:title" content="AgentFTP einrichten und benutzen">
+<meta property="og:description" content="AgentFTP auf dem Mac installieren, Server anlegen, mit Claude verbinden und festlegen, was Claude auf jedem Server darf. Mit Hilfe bei Problemen.">
+<meta property="og:image" content="https://leingruber.com/agentftp/images/teilen.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentFTP, FTP-Programm für den Mac. Daneben das Programmfenster mit einem Ordner voller Fotos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="images/app-symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://leingruberconsulting.com/#organization",
+   "name": "Leingruber Consulting",
+   "url": "https://leingruberconsulting.com/"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://leingruber.com/agentftp/#app",
+   "name": "AgentFTP",
+   "url": "https://leingruber.com/agentftp/",
+   "description": "FTP-Programm für den Mac mit eingebautem MCP-Server für Claude. SFTP, FTPS und FTP, mit eigenen Rechten für jeden Server.",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "macOS 26 oder neuer",
+   "processorRequirements": "Apple-Chip (M1 oder neuer)",
+   "softwareVersion": "0.2.1",
+   "inLanguage": "de",
+   "image": "https://leingruber.com/agentftp/images/teilen.jpg",
+   "screenshot": [
+    "https://leingruber.com/agentftp/images/app-hell.webp",
+    "https://leingruber.com/agentftp/images/doppelansicht-hell.webp"
+   ],
+   "featureList": [
+    "SFTP, FTPS und FTP",
+    "Dateien und Ordner hineinziehen und herausziehen",
+    "Doppelansicht mit Mac und Server",
+    "Eigene Rechte für Claude pro Server",
+    "Rückfrage, bevor Claude etwas verändert",
+    "Weitermachen nach einem Verbindungsabbruch"
+   ],
+   "softwareHelp": {
+    "@id": "https://leingruber.com/agentftp/doku.html#webpage"
+   },
+   "publisher": {
+    "@id": "https://leingruberconsulting.com/#organization"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://leingruber.com/agentftp/doku.html#webpage",
+   "url": "https://leingruber.com/agentftp/doku.html",
+   "name": "AgentFTP Anleitung: einrichten und mit Claude verbinden",
+   "description": "AgentFTP auf dem Mac installieren, Server anlegen, mit Claude verbinden und festlegen, was Claude auf jedem Server darf. Mit Hilfe bei Problemen.",
+   "inLanguage": "de",
+   "dateModified": "2026-12-30",
+   "about": {
+    "@id": "https://leingruber.com/agentftp/#app"
+   },
+   "publisher": {
+    "@id": "https://leingruberconsulting.com/#organization"
+   },
+   "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "AgentFTP",
+      "item": "https://leingruber.com/agentftp/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Doku",
+      "item": "https://leingruber.com/agentftp/doku.html"
+     }
+    ]
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body class="sub">
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="images/app-symbol.svg" alt="" width="40" height="40">AgentFTP</a>
+    <nav aria-label="Seiten">
+      <a href="index.html#rechte">Claude</a>
+      <a href="index.html#funktionen">Funktionen</a>
+      <a href="doku.html">Doku</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>AgentFTP einrichten und benutzen</h1>
+  <div class="doc">
+    <nav aria-label="Inhalt">
+      <a href="#installieren">Installieren</a>
+      <a href="#server">Server anlegen</a>
+      <a href="#dateien">Dateien übertragen</a>
+      <a href="#claude">Mit Claude verbinden</a>
+      <a href="#rechte">Rechte</a>
+      <a href="#rueckfragen">Rückfragen</a>
+      <a href="#probleme">Wenn etwas nicht klappt</a>
+      <a href="#entfernen">Entfernen</a>
+      <a href="#stand">Stand der Tests</a>
+    </nav>
+    <div>
+      <section id="installieren">
+        <h2>Installieren</h2>
+        <p>Du brauchst einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer.</p>
+        <ol>
+          <li>Öffne die ZIP-Datei und zieh AgentFTP in den Ordner „Programme“.</li>
+          <li>Öffne AgentFTP. macOS meldet, dass es die App nicht überprüfen kann. Schließ die Meldung, ohne die App in den Papierkorb zu legen.</li>
+          <li>Öffne die Systemeinstellungen und dort „Datenschutz &amp; Sicherheit“. Scroll zum Abschnitt „Sicherheit“.</li>
+          <li>Klick auf „Dennoch öffnen“ und bestätige mit deinem Anmeldepasswort. Der Knopf ist nur etwa eine Stunde lang da, nachdem du versucht hast, die App zu öffnen.</li>
+        </ol>
+        <p>Danach öffnet sich AgentFTP mit einem Doppelklick. Die Meldung kommt, weil AgentFTP noch nicht bei Apple beglaubigt ist. Öffne nur eine Datei, die du über diese Website bekommen hast. Apple beschreibt den Weg in der <a href="https://support.apple.com/de-de/guide/mac-help/mh40616/mac">Hilfe zu macOS</a>.</p>
+        <h3>Neue Version einspielen</h3>
+        <ol>
+          <li>Beende Claude und AgentFTP, jeweils mit Cmd+Q.</li>
+          <li>Ersetze AgentFTP im Ordner „Programme“ durch die neue Version.</li>
+          <li>Öffne AgentFTP einmal selbst.</li>
+          <li>Starte erst danach Claude.</li>
+        </ol>
+        <p>Die Reihenfolge ist wichtig: Hast du die neue Version noch nicht selbst geöffnet, kann macOS den Start aus Claude heraus blockieren.</p>
+        <p>Deine Server bleiben erhalten. macOS kann noch einmal „Dennoch öffnen“ verlangen und fragen, ob AgentFTP an den Schlüsselbund darf.</p>
+      </section>
+
+      <section id="server">
+        <h2>Server anlegen</h2>
+        <ol>
+          <li>Klick links auf „Neuer Server“.</li>
+          <li>Gib einen Namen ein, den du dir merken kannst. Diesen Namen benutzt auch Claude.</li>
+          <li>Wähl die Verbindung und trag Adresse, Benutzer und Passwort ein. Die Angaben stehen im Kundenbereich deines Anbieters. Für Strato und IONOS ist das SFTP mit Port 22.</li>
+          <li>Klick auf „Anlegen“ und dann in der Liste auf den Server.</li>
+        </ol>
+        <p>Eine kopierte Adresse wie <code>sftp://name@server.example:22/ordner</code> kannst du komplett ins Feld „Adresse“ einsetzen. AgentFTP verteilt sie auf die Felder.</p>
+        <h3>Beim ersten Verbinden</h3>
+        <p>Bei SFTP fragt AgentFTP „Ist das dein Server?“ und zeigt einen Fingerabdruck. Viele Anbieter zeigen ihn im Kundenbereich. Stimmt er überein, klick auf „Vertrauen und verbinden“.</p>
+        <h3>Welche Verbindung?</h3>
+        <table>
+          <tr><th scope="row">SFTP</th><td>Verschlüsselt. Nimm das, wenn dein Anbieter es kann. Anmeldung mit Passwort oder SSH-Schlüssel.</td></tr>
+          <tr><th scope="row">FTPS</th><td>Verschlüsselt. Die zweite Wahl.</td></tr>
+          <tr><th scope="row">FTP</th><td>Nicht verschlüsselt. Passwort und Dateien sind unterwegs lesbar.</td></tr>
+        </table>
+      </section>
+
+      <section id="dateien">
+        <h2>Dateien übertragen</h2>
+        <ul>
+          <li><strong>Hochladen:</strong> Zieh Dateien oder Ordner aus dem Finder ins Fenster oder klick auf „Hochladen“.</li>
+          <li><strong>Herunterladen:</strong> Zieh Dateien aus dem Fenster in den Finder. Oder wähl sie aus und klick auf „Laden“, dann landen sie in „Downloads“.</li>
+          <li><strong>Gibt es eine Datei schon,</strong> wählst du „Beide behalten“, „Vorhandene überspringen“ oder „Ersetzen“.</li>
+        </ul>
+        <h3>Doppelansicht</h3>
+        <p>Klick auf den Knopf mit den zwei Spalten oder drück Cmd+D. Links siehst du dann deinen Mac, rechts den Server. Zieh Dateien von einer Seite auf die andere oder wähl sie aus und klick links auf „Hochladen“ oder rechts auf „Laden“. Geladenes landet in dem Ordner, der links offen ist. AgentFTP merkt sich, ob die Doppelansicht an ist.</p>
+        <figure>
+          <img class="hell" src="images/doppelansicht-hell.webp" width="2240" height="1440" loading="lazy" alt="Doppelansicht: links der Ordner Fotos Sommerfest auf dem Mac mit zwei ausgewählten Fotos, rechts der Ordner bilder auf dem Server.">
+          <img class="dunkel" src="images/doppelansicht-dunkel.webp" width="2240" height="1440" loading="lazy" alt="Doppelansicht im dunklen Modus: links der Ordner Fotos Sommerfest auf dem Mac mit zwei ausgewählten Fotos, rechts der Ordner bilder auf dem Server.">
+          <figcaption>Mit Beispielservern aufgenommen.</figcaption>
+        </figure>
+        <p>Gibt es auf dem Mac schon eine Datei mit dem Namen, bekommt die neue eine Zahl dazu. Auf dem Mac umbenennen und löschen kannst du weiter im Finder.</p>
+        <h3>Abbrüche und Löschen</h3>
+        <p>Reißt die Verbindung ab, versucht AgentFTP etwa eine Minute lang, sich neu zu verbinden, und überträgt die angefangene Datei noch einmal. Klappt das nicht, lade den Ordner später erneut hoch und wähl „Vorhandene überspringen“.</p>
+        <p>Gelöschtes ist auf dem Server sofort weg. Einen Papierkorb gibt es dort nicht.</p>
+      </section>
+
+      <section id="claude">
+        <h2>Mit Claude verbinden</h2>
+        <h3>Claude-App</h3>
+        <ol>
+          <li>Klick in AgentFTP unten links auf „Mit Claude verbinden“.</li>
+          <li>Klick auf „In Claude installieren“. Die Claude-App öffnet sich.</li>
+          <li>Bestätige dort die Installation.</li>
+          <li>Stell in AgentFTP bei jedem Server ein, was Claude darf: Rechtsklick auf den Server, „Bearbeiten“, dann „Claude darf“.</li>
+        </ol>
+        <p>Nutzt du Claude über eine Firma, kann sie Erweiterungen gesperrt haben.</p>
+        <h3>Claude Code</h3>
+        <p>AgentFTP zeigt dir den Befehl im selben Fenster unter „Für Claude Code im Terminal“. Liegt die App im Ordner „Programme“, lautet er:</p>
+        <pre>claude mcp add --scope user agentftp -- '/Applications/AgentFTP.app/Contents/MacOS/agentftp' --mcp</pre>
+        <h3>Zum Ausprobieren</h3>
+        <ul>
+          <li>„Welche Server siehst du in AgentFTP?“</li>
+          <li>„Was liegt auf Meine Website im Ordner bilder?“</li>
+          <li>„Lade den Ordner Sommerfest von meinem Schreibtisch auf Meine Website.“</li>
+        </ul>
+        <p>Fang mit einem Ordner an, der nicht wichtig ist.</p>
+      </section>
+
+      <section id="rechte">
+        <h2>Rechte</h2>
+        <p>Die Rechte gelten für jeden Server einzeln. Ein neuer Server steht auf „Kein Zugriff“.</p>
+        <table>
+          <tr><th scope="row">Kein Zugriff</th><td>Claude sieht den Server nicht. Es erfährt nur, wie viele gesperrte Server es gibt.</td></tr>
+          <tr><th scope="row">Nur lesen</th><td>Ordner ansehen, Textdateien lesen, Dateien auf deinen Mac laden.</td></tr>
+          <tr><th scope="row">Lesen und hochladen</th><td>Dazu hochladen, Ordner anlegen und vorhandene Dateien ersetzen.</td></tr>
+          <tr><th scope="row">Alles, auch verschieben und löschen</th><td>Dazu umbenennen, verschieben und löschen.</td></tr>
+        </table>
+        <p>Auf deinem Mac kommt Claude über AgentFTP nicht an versteckte Dateien und nicht an den Ordner Library. Ausgenommen sind <code>.htaccess</code> und <code>.well-known</code>, die zu Websites gehören. Hat Claude in einem anderen Programm Zugriff auf deine Dateien, ändert AgentFTP daran nichts.</p>
+        <p>Dein Passwort bekommt Claude nicht von AgentFTP. Es liegt im Schlüsselbund von macOS.</p>
+      </section>
+
+      <section id="rueckfragen">
+        <h2>Rückfragen</h2>
+        <table>
+          <tr><th scope="col">Claude will</th><th scope="col">AgentFTP fragt</th></tr>
+          <tr><td>Hochladen</td><td>Einmal, mit Server und Ordner</td></tr>
+          <tr><td>Umbenennen oder verschieben</td><td>Einmal</td></tr>
+          <tr><td>Vorhandene Dateien ersetzen</td><td>Zweimal</td></tr>
+          <tr><td>Löschen</td><td>Zweimal</td></tr>
+          <tr><td>Ansehen, herunterladen, Ordner anlegen</td><td>Nicht</td></tr>
+        </table>
+        <p>Die Rückfrage erscheint in Claude, je nach Programm auf eine von zwei Arten:</p>
+        <ul>
+          <li><strong>Als Formular mit Knöpfen.</strong> Claude kann es nicht selbst beantworten. Beim Hochladen kannst du darin den Ordner ändern.</li>
+          <li><strong>Als Frage im Chat.</strong> Claude soll auf deine Antwort warten. Ob das Ja wirklich von dir kam, kann AgentFTP hier nicht prüfen.</li>
+        </ul>
+        <p class="warn">Verlass dich deshalb bei wichtigen Servern auf die Rechte. Was dort nicht freigegeben ist, kann Claude über AgentFTP nicht tun. Und behalte eine Sicherung deiner Website.</p>
+        <h3>Protokoll</h3>
+        <p>Was Claude hochlädt, herunterlädt, anlegt, verschiebt und löscht, schreibt AgentFTP in eine Textdatei auf deinem Mac. Du öffnest sie unter „Mit Claude verbinden“ mit „Protokoll zeigen“. Der Knopf erscheint, sobald es Einträge gibt.</p>
+      </section>
+
+      <section id="probleme">
+        <h2>Wenn etwas nicht klappt</h2>
+        <h3>„Anmeldung abgelehnt“</h3>
+        <p>Prüf Benutzer und Passwort. Bei vielen Anbietern hat der Zugang für SFTP ein eigenes Passwort, nicht das vom Kundenbereich.</p>
+        <h3>„Der Schlüssel des Servers hat sich geändert“</h3>
+        <p>Das passiert nach einem Serverumzug, kann aber auch ein Angriff sein. Frag bei deinem Anbieter nach. Ist alles in Ordnung, öffne „Bearbeiten“ und schalte „Gemerkten Schlüssel und Zertifikat vergessen“ ein.</p>
+        <h3>„Die Claude-App ist auf diesem Mac nicht installiert“</h3>
+        <p>Installier zuerst die Claude-App für den Mac. Claude im Browser und auf dem Handy kann AgentFTP nicht direkt benutzen.</p>
+        <h3>Claude kann AgentFTP nicht starten</h3>
+        <p>Beende Claude mit Cmd+Q, öffne AgentFTP einmal selbst und starte dann Claude wieder. Hilft das nicht, klick in AgentFTP noch einmal auf „In Claude installieren“.</p>
+        <h3>Claude sieht einen Server nicht</h3>
+        <p>Der Server steht noch auf „Kein Zugriff“. Ändere das unter „Bearbeiten“.</p>
+      </section>
+
+      <section id="entfernen">
+        <h2>Entfernen</h2>
+        <ol>
+          <li>Entferne in AgentFTP deine Server mit Rechtsklick und „Entfernen“. Damit verschwinden auch die Passwörter aus dem Schlüsselbund. Auf den Servern ändert sich nichts.</li>
+          <li>Entferne AgentFTP in der Claude-App in den Einstellungen bei den Erweiterungen.</li>
+          <li>Leg AgentFTP in den Papierkorb.</li>
+          <li>Einstellungen und Protokoll liegen in <code>~/Library/Application Support/agentftp</code>. Auch diesen Ordner kannst du löschen.</li>
+        </ol>
+      </section>
+
+      <section id="stand">
+        <h2>Stand der Tests</h2>
+        <p>AgentFTP ist eine frühe Version (0.2.1, Dezember 2026).</p>
+        <h3>Geprüft</h3>
+        <ul>
+          <li>Hochladen, Herunterladen, Löschen und Verschieben über SFTP, FTPS und FTP gegen Testserver</li>
+          <li>Weitermachen nach Abbrüchen, mit 1 GB in 250 Fotos gegen einen Testserver</li>
+          <li>Rechte und Rückfragen, mit einem Testprogramm anstelle von Claude</li>
+          <li>Hineinziehen mit der Maus über SFTP auf einem echten Server</li>
+          <li>Installation in der Claude-App und Benutzung über Claude</li>
+        </ul>
+        <h3>Noch nicht geprüft</h3>
+        <ul>
+          <li>Ziehen mit der Maus in der Doppelansicht (gegen einen Testserver ohne echte Maus geprüft)</li>
+          <li>Rückfragen vor dem Löschen und Ersetzen in der Claude-App, einzeln durchgespielt</li>
+          <li>Claude Code</li>
+          <li>Verschiedene Anbieter im Alltag</li>
+          <li>Sehr große Mengen über eine echte Internetleitung</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ein Produkt von <a href="https://leingruberconsulting.com/de/">Leingruber Consulting</a></span>
+    <span>Claude ist eine Marke von Anthropic. AgentFTP ist ein unabhängiges Produkt.</span>
+    <span class="links"><a href="doku.html">Doku</a> <a href="datenschutz.html">Datenschutz</a> <a href="https://leingruberconsulting.com/de/impressum/">Impressum</a></span>
+  </div>
+</footer>
+</body>
+</html>
