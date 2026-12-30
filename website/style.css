@@ -207,4 +207,12 @@ footer .small a { color: var(--fg); }
 }
 @media (max-width: 860px) { header nav .wide { display: none; } }
 @media (max-width: 600px) { .logo { font-size: 22px; gap: 6px; } .logo img { width: 30px; height: 30px; } header nav { gap: 16px; } figure img { border-radius: 12px; } .rows article, .steps { grid-template-columns: minmax(0, 1fr); } }
+/* Phone: two calm buttons of the same width instead of a pill with a loose underlined link. */
+@media (max-width: 600px) {
+  .cta { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cta a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; font-size: 17px; font-weight: 600; text-decoration: none; }
+  .cta a:not(.button) { background: rgba(255,255,255,.09); color: #f3f1ee; }
+  .cta + .free { margin-top: 20px; text-align: center; text-wrap: balance; }
+  .get .button { width: 100%; justify-content: center; min-height: 52px; font-size: 17px; font-weight: 600; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
