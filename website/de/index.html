@@ -48,8 +48,11 @@
    "applicationCategory": "UtilitiesApplication",
    "operatingSystem": "macOS 26 oder neuer",
    "processorRequirements": "Apple-Chip (M1 oder neuer)",
-   "softwareVersion": "0.2.1",
-   "inLanguage": "de",
+   "softwareVersion": "0.3.0",
+   "inLanguage": [
+    "en",
+    "de"
+   ],
    "image": "https://leingruber.com/agentftp/images/teilen.jpg",
    "screenshot": [
     "https://leingruber.com/agentftp/images/app-hell.webp",
@@ -68,6 +71,15 @@
    },
    "publisher": {
     "@id": "https://leingruberconsulting.com/#organization"
+   },
+   "downloadUrl": "https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.zip",
+   "isAccessibleForFree": true,
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "sameAs": "https://github.com/tbx/agentftp",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
    }
   },
   {
@@ -101,6 +113,7 @@
       <a class="wide" href="#access">Claude</a>
       <a class="wide" href="#features">Funktionen</a>
       <a href="doku.html">Doku</a>
+      <a class="wide" href="#download">Download</a>
       <span class="lang"><a href="../index.html" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a><b aria-current="true">DE</b></span>
     </nav>
   </div>
@@ -112,7 +125,8 @@
     <div class="wrap">
       <h1>Sag Claude, was auf den Server soll.</h1>
       <p class="lede">AgentFTP ist ein FTP-Programm für den Mac mit eingebautem Zugang für Claude. Zieh deine Dateien selbst auf den Server oder lass Claude das machen.</p>
-      <p class="cta"><a href="#access">Ausprobieren, was Claude darf</a></p>
+      <p class="cta"><a class="button" href="https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.zip" data-download>Für den Mac laden</a> <a href="#access">Ausprobieren, was Claude darf</a></p>
+      <p class="free">Kostenlos und quelloffen. Für Macs mit Apple-Chip und macOS 26 oder neuer.</p>
     </div>
   </section>
 
@@ -200,30 +214,51 @@
     <div class="wrap">
       <h2>Fragen.</h2>
       <div class="faq">
+        <details><summary>Was kostet AgentFTP?</summary><p>Nichts. Die App ist kostenlos und quelloffen, mit der Lizenz GPL-3.0. Der Code liegt <a href="https://github.com/tbx/agentftp">auf GitHub</a>.</p></details>
         <details><summary>Ist AgentFTP ein MCP-Server?</summary><p>Ja, beides in einem: ein FTP-Programm mit Fenster und ein MCP-Server. MCP ist die Schnittstelle, über die Claude andere Programme benutzt. Der MCP-Server läuft auf deinem Mac, du musst dafür nichts online stellen.</p></details>
         <details><summary>Wie verbinde ich Claude mit AgentFTP?</summary><p>In AgentFTP klickst du auf „In Claude installieren“ und bestätigst die Installation in der Claude-App. Für Claude Code zeigt AgentFTP den fertigen Befehl. <a href="doku.html#claude">Zur Anleitung</a></p></details>
         <details><summary>Was bekommt Claude zu sehen?</summary><p>Die Namen der freigegebenen Server, ihre Adressen und Dateilisten und die Textdateien, die es dort für dich liest. Diese Inhalte gehen an Claude wie alles, was du im Chat schickst. Das Passwort gehört nicht dazu.</p></details>
         <details><summary>Kann Claude etwas löschen?</summary><p>Nur mit der Stufe „Alles“, und dann fragt es zweimal. Auf dem Server gibt es keinen Papierkorb. Auch wenn vorhandene Dateien ersetzt werden, kommt eine zweite Rückfrage.</p></details>
         <details><summary>Kann Claude jede Datei von meinem Mac hochladen?</summary><p>Nein. Versteckte Dateien und der Ordner Library, in dem Programme ihre Daten ablegen, sind über AgentFTP gesperrt.</p></details>
         <details><summary>Welchen Mac brauche ich?</summary><p>Einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. Für iPhone, iPad und Windows gibt es AgentFTP nicht.</p></details>
-        <details><summary>Gibt es die App auch auf Englisch?</summary><p>Noch nicht. Das Fenster und die Rückfragen sind auf Deutsch. Die <a href="../docs.html" hreflang="en" data-lang="en">englische Anleitung</a> erklärt jede Beschriftung.</p></details>
+        <details><summary>Welche Sprachen kann die App?</summary><p>Deutsch und Englisch. Sie folgt der Sprache deines Macs, umstellen kannst du sie im Menü AgentFTP unter „Sprache“.</p></details>
       </div>
     </div>
   </section>
 
-  <section class="final">
+  <section id="download" class="final">
     <div class="wrap">
-      <h2>AgentFTP ist noch in Arbeit.</h2>
-      <p class="lead">Den Download gibt es hier, sobald die App fertig getestet ist. Was schon geprüft ist, steht in der <a href="doku.html#status">Doku</a>.</p>
+      <div class="get">
+        <div>
+          <h2>Hol dir AgentFTP.</h2>
+          <p class="lead">Version 0.3.0, rund 1,3 MB. Kostenlos, quelloffen und ohne Konto.</p>
+          <p class="muted need">Du brauchst einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. AgentFTP ist eine frühe Version, heb dir also eine Sicherung deiner Website auf.</p>
+        </div>
+        <a class="button" href="https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.zip" data-download>Für den Mac laden</a>
+      </div>
+      <p class="started" id="started" role="status" data-text="Der Download startet. Danach kommen diese vier Schritte."></p>
+      <ol class="steps">
+        <li><div class="art" aria-hidden="true"><span class="app"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>AgentFTP</b></span><i class="to"></i><span class="app"><i class="folder"></i><b>Programme</b></span></div><h3>In „Programme“ ziehen</h3><p>Öffne die ZIP-Datei im Ordner „Downloads“ und zieh AgentFTP in „Programme“.</p></li>
+        <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>Apple kann AgentFTP nicht prüfen</b><i></i><i></i><u class="hit">Fertig</u><u></u></div></div><h3>Einmal öffnen</h3><p>macOS meldet, dass es AgentFTP nicht prüfen kann. Klick auf „Fertig“, nicht auf den Papierkorb.</p></li>
+        <li><div class="art" aria-hidden="true"><div class="box row"><b>Sicherheit</b><i></i><i></i><u class="hit">Dennoch öffnen</u></div></div><h3>Erlauben</h3><p>Geh in den Systemeinstellungen zu „Datenschutz &amp; Sicherheit“ und scroll nach unten zu „Sicherheit“. Klick auf „Dennoch öffnen“.</p></li>
+        <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><em>••••••••</em><u class="hit">Öffnen</u></div></div><h3>Bestätigen</h3><p>Bestätige mit deinem Anmeldepasswort. Ab jetzt öffnet AgentFTP mit einem Doppelklick.</p></li>
+      </ol>
+      <div class="why"><h3>Warum warnt macOS?</h3><p>Apple prüft nur Apps von Entwicklern mit einem bezahlten Jahreskonto, und das hat AgentFTP noch nicht. Deshalb hält macOS die App beim ersten Mal an, und nach einem Update wieder. Der Knopf in den Einstellungen ist nur etwa eine Stunde da, nachdem du die App öffnen wolltest. Wenn du lieber erst nachsiehst: <a href="https://github.com/tbx/agentftp">Der Quellcode liegt auf GitHub</a>.</p><p>Danach: <a href="doku.html#servers">Server anlegen</a> und <a href="doku.html#claude">Claude verbinden</a>.</p></div>
+      <p class="note">Die Bilder sind nachgestellt. In macOS kann es etwas anders aussehen.</p>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Ein Produkt von <a href="https://leingruberconsulting.com/de/">Leingruber Consulting</a></span>
-    <span>Claude ist eine Marke von Anthropic. AgentFTP ist ein unabhängiges Produkt.</span>
-    <span class="links"><a href="doku.html">Doku</a> <a href="datenschutz.html">Datenschutz</a> <a href="https://leingruberconsulting.com/de/impressum/">Impressum</a></span>
+    <div class="top">
+      <a class="logo" href="#top"><img src="../images/app-symbol.svg" alt="" width="32" height="32">AgentFTP</a>
+      <nav aria-label="Fußzeile"><a href="doku.html">Doku</a><a href="datenschutz.html">Datenschutz</a><a href="https://leingruberconsulting.com/impressum/">Impressum</a></nav>
+    </div>
+    <div class="small">
+      <span>Ein Produkt von <a href="https://leingruberconsulting.com/">Leingruber Consulting</a></span>
+      <span>Claude ist eine Marke von Anthropic. AgentFTP ist ein unabhängiges Produkt.</span>
+    </div>
   </div>
 </footer>
 

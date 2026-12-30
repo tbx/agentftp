@@ -90,6 +90,8 @@
     ['#0a4f22', '#2fa556', '#c9f2d3', '#0f7a31', '#04260f'],
     ['#8ad65f', '#e6f8d2', '#ffffff', '#3d9b35', '#1a5a22'],
     ['#2fae7d', '#cdf3e2', '#ffffff', '#0f7f5a', '#07452f'],
+    ['#d97757', '#fbe3d6', '#fffaf5', '#b85a3c', '#6e2f1c'], // Orange von Claude
+    ['#f3c3ab', '#fff3ea', '#d97757', '#d97757', '#a04a2f'],
   ].map(([a, b, sun, far, near], i) => card(480, 360, (g) => {
     g.beginPath(); g.roundRect(0, 0, 480, 360, 20); g.clip();
     g.fillStyle = paper; g.fillRect(0, 0, 480, 360);
@@ -109,6 +111,7 @@
     ['#12923a', '#ffffff', '#6cc98a', '#0a5c25'],
     ['#c5ebce', '#0a4f22', '#7cc793', '#93d3a6'],
     ['#0a4f22', '#c9f2d3', '#2f8a4e', '#2fa556'],
+    ['#d97757', '#fffaf5', '#f0b59e', '#b85a3c'],
   ].map(([sheet, ink, line, fold]) => card(330, 430, (g) => {
     g.fillStyle = sheet; g.beginPath(); g.moveTo(20, 0); g.lineTo(240, 0); g.lineTo(330, 90);
     g.lineTo(330, 410); g.arcTo(330, 430, 310, 430, 20); g.lineTo(20, 430); g.arcTo(0, 430, 0, 410, 20);
@@ -122,7 +125,7 @@
     for (const [x, y, width] of [[44, 300, 150], [76, 334, 190], [76, 368, 120]]) { g.beginPath(); g.roundRect(x, y, width, 16, 8); g.fill(); }
     g.fillStyle = ink; g.font = '800 58px -apple-system, "Helvetica Neue", Arial, sans-serif'; g.fillText('HTML', 40, 82);
   }));
-  const cards = [photos[0], pages[0], photos[1], photos[2], pages[1], photos[3], pages[2], photos[4], photos[5], pages[3]];
+  const cards = [photos[0], pages[0], photos[6], photos[2], pages[1], photos[3], pages[4], photos[4], photos[7], pages[3]];
   const rand = (n) => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
   const count = 50; // Vielfaches der Karten, damit die Mischung stimmt
   let w, h, frame = 0, visible = true;
@@ -163,4 +166,13 @@
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(canvas);
   still.addEventListener('change', start);
+}
+
+// Nach dem Klick auf den Download zu den Schritten für macOS.
+{
+  const started = document.getElementById('started');
+  for (const link of document.querySelectorAll('[data-download]')) link.addEventListener('click', () => {
+    started.textContent = started.dataset.text;
+    setTimeout(() => started.scrollIntoView({ block: 'start' }), 300);
+  });
 }
