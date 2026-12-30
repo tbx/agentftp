@@ -4,14 +4,34 @@ An FTP program for the Mac that Claude can use too. SFTP, FTPS and FTP, one file
 
 ![AgentFTP with a folder on a server](docs/app.png)
 
-**Website and manual:** https://leingruber.com/agentftp/ ([manual, in German](https://leingruber.com/agentftp/doku.html))
+**Website and manual:** https://leingruber.com/agentftp/ ([manual](https://leingruber.com/agentftp/docs.html))
 
 - Several servers in one list, passwords only in the macOS keychain.
 - Transfers go on by themselves after a broken connection. No half photos on the server.
 - Double view with this Mac next to the server (Cmd+D).
 - Built-in MCP server: one click installs it in the Claude app. You set per server what Claude may do. Before uploads, replacing, moving and deleting it asks you, before replacing and deleting twice.
 
-Needs a Mac with Apple chip and macOS 26 or newer. English and German: the app follows the language of macOS, or your choice in the menu AgentFTP > Language. The app is not notarised by Apple, so macOS asks once in System Settings, Privacy & Security.
+The app speaks English and German. It follows the language of macOS, or your choice in the menu AgentFTP > Language.
+
+## Install
+You need a Mac with an Apple chip (M1 or newer) and macOS 26 or newer.
+
+1. Download the ZIP from the [latest release](https://github.com/tbx/agentftp/releases/latest) and open it.
+2. Drag AgentFTP into the Applications folder and open it. macOS says that it could not check the app. Click **Done**, not “Move to Trash”.
+3. Open **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway** next to the message about AgentFTP. Confirm with your login password.
+
+The button is only there for about an hour after you tried to open the app. macOS warns because AgentFTP is not notarized by Apple, which is a paid check for developers. Only continue if you trust the source: read the code, compare the SHA-256 in the release, or build the app yourself.
+
+**New version:** quit Claude and AgentFTP, replace the app, open AgentFTP once yourself, then open Claude. Your servers and passwords stay.
+
+**Early version:** keep a backup of your website and start with a folder that is not important.
+
+## Use it with Claude
+1. Add a server in AgentFTP. Under “Claude may”, set what Claude is allowed to do there. New servers are locked.
+2. Click “Connect to Claude” at the bottom left, then “Install in Claude”, and confirm in the Claude app. For Claude Code the same window shows the command.
+3. Tell Claude what to do: “Upload the summer-party folder from my desktop to My Website.”
+
+Claude never gets your password. It does see the names, addresses and file lists of the servers you open up, and the text files it reads there.
 
 ## Build
 Swift, no third-party packages, no Xcode needed (Command Line Tools are enough).
