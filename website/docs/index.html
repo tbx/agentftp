@@ -19,12 +19,18 @@
 <meta property="og:url" content="https://leingruber.com/agentftp/docs/">
 <meta property="og:title" content="Set up and use AgentFTP">
 <meta property="og:description" content="Install AgentFTP on your Mac, add a server, connect Claude and decide what Claude may do on each server. With help if something goes wrong.">
-<meta property="og:image" content="https://leingruber.com/agentftp/images/share.jpg">
+<meta property="og:image" content="https://leingruber.com/agentftp/images/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentFTP, FTP app for the Mac. Next to it the app window with a folder full of photos.">
+<meta property="og:image:alt" content="AgentFTP: FTP client for agents and humans, too. A stream of photos and HTML files flies across a dark background.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Set up and use AgentFTP">
+<meta name="twitter:description" content="Install AgentFTP on your Mac, add a server, connect Claude and decide what Claude may do on each server. With help if something goes wrong.">
+<meta name="twitter:image" content="https://leingruber.com/agentftp/images/preview.jpg">
+<meta name="twitter:image:alt" content="AgentFTP: FTP client for agents and humans, too. A stream of photos and HTML files flies across a dark background.">
+<meta name="twitter:site" content="@tbx">
+<meta name="twitter:creator" content="@tbx">
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../images/app-symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -53,7 +59,7 @@
     "en",
     "de"
    ],
-   "image": "https://leingruber.com/agentftp/images/share.jpg",
+   "image": "https://leingruber.com/agentftp/images/preview.jpg",
    "screenshot": [
     "https://leingruber.com/agentftp/images/app-light.webp",
     "https://leingruber.com/agentftp/images/double-view-light.webp"
@@ -123,14 +129,14 @@
 <header>
   <div class="wrap">
     <a class="logo" href="../"><img src="../images/app-symbol.svg" alt="" width="40" height="40">AgentFTP</a>
-    <nav aria-label="Pages">
-      <a class="wide" href="../#access">What Claude may do</a>
-      <a class="wide" href="../#features">Features</a>
+    <nav id="menu" popover aria-label="Pages">
+      <a href="../#features">Features</a>
       <a href="./">Docs</a>
-      <a class="wide" href="../#download">Download</a>
-      <a class="wide" href="../#connect">Set up</a>
-      <span class="lang"><b aria-current="true">EN</b><a href="../de/doku/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">DE</a></span>
+      <a href="../#download">Download</a>
+      <a href="../#connect">Set up</a>
     </nav>
+    <span class="lang"><b aria-current="true">EN</b><a href="../de/doku/" hreflang="de" lang="de" data-lang="de" aria-label="Deutsch">DE</a></span>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menu"><i></i></button>
   </div>
 </header>
 
@@ -185,9 +191,9 @@
         <p>With SFTP, AgentFTP asks “Is this your server?” and shows a fingerprint. Many hosts show it in their customer area. If it matches, click “Trust and connect”.</p>
         <h3>Which connection?</h3>
         <table>
-          <tr><th scope="row">SFTP</th><td>Encrypted. Take this if your host offers it. Sign in with a password or an SSH key.</td></tr>
-          <tr><th scope="row">FTPS</th><td>Encrypted. The second choice.</td></tr>
-          <tr><th scope="row">FTP</th><td>Not encrypted. Password and files can be read on the way.</td></tr>
+          <tr><th scope="row">SFTP</th><td>Encrypted, and the best choice if your host offers it. You sign in with a password or an SSH key.</td></tr>
+          <tr><th scope="row">FTPS</th><td>Encrypted, and the second choice.</td></tr>
+          <tr><th scope="row">FTP</th><td>Not encrypted, so password and files can be read on the way.</td></tr>
         </table>
       </section>
 
@@ -208,7 +214,7 @@
         <p>If your Mac already has a file with that name, the new one gets a number. To rename or delete files on your Mac, keep using the Finder.</p>
         <h3>Dropped connections and deleting</h3>
         <p>If the connection drops, AgentFTP tries to connect again for about a minute and transfers the current file once more. If that fails, upload the folder again later and choose “Skip existing”.</p>
-        <p>What you delete on the server is gone at once. There is no trash.</p>
+        <p>What you delete on the server is gone at once, because there is no trash.</p>
       </section>
 
       <section id="claude">
@@ -237,7 +243,7 @@
         <h2>Rights</h2>
         <p>Rights apply to each server separately. A new server starts with no access.</p>
         <table>
-          <tr><th scope="row">No access</th><td>Claude does not see the server. It only learns how many locked servers there are.</td></tr>
+          <tr><th scope="row">No access</th><td>Claude does not see the server and only learns how many locked servers there are.</td></tr>
           <tr><th scope="row">Read only</th><td>Look into folders, read text files, download files to your Mac.</td></tr>
           <tr><th scope="row">Read and upload</th><td>Also upload, create folders and replace existing files.</td></tr>
           <tr><th scope="row">Everything, including move and delete</th><td>Also rename, move and delete.</td></tr>
@@ -258,8 +264,8 @@
         </table>
         <p>The question appears in Claude, in one of two ways depending on the program:</p>
         <ul>
-          <li><strong>As a form with buttons.</strong> Claude cannot answer it by itself. For uploads you can change the folder in it.</li>
-          <li><strong>As a question in the chat.</strong> Claude is told to wait for your answer. AgentFTP cannot check here whether the yes really came from you.</li>
+          <li><strong>As a form with buttons</strong>, which Claude cannot answer by itself. For uploads you can change the folder in it.</li>
+          <li><strong>As a question in the chat</strong>, where Claude is told to wait for your answer. AgentFTP cannot check here whether the yes really came from you.</li>
         </ul>
         <p class="warn">So for important servers, rely on the rights. Claude cannot do anything through AgentFTP that you did not allow there. And keep a backup of your website.</p>
         <h3>Log</h3>

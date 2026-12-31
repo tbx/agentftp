@@ -17,14 +17,20 @@
 <meta property="og:locale" content="de_DE">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://leingruber.com/agentftp/de/">
-<meta property="og:title" content="Sag Claude, was auf den Server soll.">
+<meta property="og:title" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen">
 <meta property="og:description" content="FTP-Programm für den Mac mit eingebautem MCP-Server: Zieh Dateien selbst auf den Server oder lass Claude das machen. Für SFTP, FTPS und FTP.">
-<meta property="og:image" content="https://leingruber.com/agentftp/images/teilen.jpg">
+<meta property="og:image" content="https://leingruber.com/agentftp/images/vorschau.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentFTP, FTP-Programm für den Mac. Daneben das Programmfenster mit einem Ordner voller Fotos.">
+<meta property="og:image:alt" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen. Fotos und HTML-Dateien fliegen über einen dunklen Hintergrund.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen">
+<meta name="twitter:description" content="FTP-Programm für den Mac mit eingebautem MCP-Server: Zieh Dateien selbst auf den Server oder lass Claude das machen. Für SFTP, FTPS und FTP.">
+<meta name="twitter:image" content="https://leingruber.com/agentftp/images/vorschau.jpg">
+<meta name="twitter:image:alt" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen. Fotos und HTML-Dateien fliegen über einen dunklen Hintergrund.">
+<meta name="twitter:site" content="@tbx">
+<meta name="twitter:creator" content="@tbx">
 <link rel="preload" href="../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../images/app-symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
@@ -53,7 +59,7 @@
     "en",
     "de"
    ],
-   "image": "https://leingruber.com/agentftp/images/teilen.jpg",
+   "image": "https://leingruber.com/agentftp/images/vorschau.jpg",
    "screenshot": [
     "https://leingruber.com/agentftp/images/app-hell.webp",
     "https://leingruber.com/agentftp/images/doppelansicht-hell.webp"
@@ -109,14 +115,14 @@
 <header>
   <div class="wrap">
     <a class="logo" href="#top"><img src="../images/app-symbol.svg" alt="" width="40" height="40">AgentFTP</a>
-    <nav aria-label="Abschnitte">
-      <a class="wide" href="#access">Was Claude darf</a>
-      <a class="wide" href="#features">Funktionen</a>
+    <nav id="menu" popover aria-label="Abschnitte">
+      <a href="#features">Features</a>
       <a href="doku/">Doku</a>
-      <a class="wide" href="#download">Download</a>
-      <a class="wide" href="#connect">Einrichten</a>
-      <span class="lang"><a href="../" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a><b aria-current="true">DE</b></span>
+      <a href="#download">Download</a>
+      <a href="#connect">Einrichten</a>
     </nav>
+    <span class="lang"><a href="../" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a><b aria-current="true">DE</b></span>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menü"><i></i></button>
   </div>
 </header>
 
@@ -124,71 +130,16 @@
   <section class="hero">
     <canvas id="stream" aria-hidden="true"></canvas>
     <div class="wrap">
-      <h1>Sag Claude, was auf den Server soll.</h1>
+      <h1><span>FTP-Programm</span> <span>für Agenten</span> <span>und auch</span> <span>für Menschen</span></h1>
       <p class="lede">AgentFTP ist ein FTP-Programm für den Mac mit eingebautem Zugang für Claude. Zieh deine Dateien selbst auf den Server oder lass Claude das machen.</p>
-      <p class="cta"><a class="button" href="https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.dmg" data-download>Download für Mac</a> <a href="#access">Demo mit Claude</a></p>
-      <p class="free">Kostenlos und quelloffen. Für Macs mit Apple-Chip und macOS 26 oder neuer.</p>
+      <p class="cta"><a class="button" href="https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.dmg" data-download>Download für Mac</a> <a class="button code" href="https://github.com/tbx/agentftp"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Quellcode auf GitHub</a></p>
+      <p class="free">Kostenlos und quelloffen, für Macs mit Apple-Chip und macOS 26 oder neuer</p>
     </div>
   </section>
 
-  <section id="access" class="band">
+  <section id="look">
     <div class="wrap">
-      <h2>Du bestimmst, was Claude darf.</h2>
-      <p class="lead">Für jeden Server einzeln. Neue Server sind für Claude gesperrt, bis du sie freigibst. Bevor Claude etwas verändert, fragt es dich.</p>
-
-      <div class="demo" id="demo">
-        <form>
-          <fieldset>
-            <legend>Claude darf auf diesem Server</legend>
-            <label><input type="radio" name="level" id="level-0" value="0"><span>Kein Zugriff</span></label>
-            <label><input type="radio" name="level" id="level-1" value="1"><span>Nur lesen</span></label>
-            <label><input type="radio" name="level" id="level-2" value="2" checked><span>Lesen und hochladen</span></label>
-            <label><input type="radio" name="level" id="level-3" value="3"><span>Alles, auch verschieben und löschen</span></label>
-          </fieldset>
-          <fieldset>
-            <legend>Du sagst zu Claude</legend>
-            <label><input type="radio" name="ask" id="ask-list" value="list"><span>Was liegt auf dem Server?</span></label>
-            <label><input type="radio" name="ask" id="ask-upload" value="upload" checked><span>Lade den Ordner Sommerfest hoch.</span></label>
-            <label><input type="radio" name="ask" id="ask-delete" value="delete"><span>Lösche die alten Fotos.</span></label>
-          </fieldset>
-        </form>
-
-        <div class="stage">
-          <div class="window">
-            <div class="bar"><i></i><i></i><i></i><b>Meine Fotos</b></div>
-            <ul id="files">
-              <li><span class="icon folder"></span><b>galerie</b></li>
-              <li><span class="icon folder"></span><b>alte-fotos</b></li>
-              <li><span class="icon"></span><b>index.html</b></li>
-            </ul>
-          </div>
-          <div class="chat">
-            <p class="me" id="said">Lade den Ordner Sommerfest hoch.</p>
-            <p class="claude" id="answer" aria-live="polite">„Sommerfest“ nach „Meine Fotos“ hochladen, in den Ordner /fotos?</p>
-            <div class="reply" id="reply"><button type="button" data-yes>Ja</button><button type="button">Nein</button></div>
-          </div>
-        </div>
-      </div>
-      <p class="note">Nachgestelltes Beispiel, kein Bild der App.</p>
-    </div>
-  </section>
-
-  <section id="password">
-    <div class="wrap">
-      <h2>Claude kennt dein Passwort nicht.</h2>
-      <p class="lead muted">Claude nennt nur den Namen des Servers. Die Anmeldung übernimmt AgentFTP mit dem Passwort aus deinem Schlüsselbund.</p>
-      <ol class="path">
-        <li><h3>Claude</h3><p>Sagt, welche Datei wohin soll, und stellt dir die Rückfrage.</p></li>
-        <li class="own"><h3>AgentFTP</h3><p>Prüft deine Freigabe, holt das Passwort und überträgt.</p></li>
-        <li><h3>Dein Server</h3><p>Bekommt die Dateien direkt von deinem Mac.</p></li>
-      </ol>
-      <p class="aside">Dazwischen gibt es keinen Dienst von uns. Du musst nichts hosten und kein Konto anlegen.</p>
-    </div>
-  </section>
-
-  <section id="features">
-    <div class="wrap">
-      <h2>Auch ohne Claude ein schönes FTP-Programm.</h2>
+      <h2>Auch ohne Claude ein schönes FTP-Programm</h2>
       <figure>
         <picture class="hell">
           <source media="(max-width: 600px)" srcset="../images/app-hell-schmal.webp" width="1180" height="1440">
@@ -200,30 +151,38 @@
         </picture>
         <figcaption>Aufnahme aus der Entwicklung, mit Beispielservern.</figcaption>
       </figure>
-      <div class="rows">
-        <article><h3>Ziehen und ablegen</h3><p>Ganze Ordner auf einmal, in beide Richtungen. Vom Finder ins Fenster und zurück.</p></article>
-        <article><h3>Mac und Server nebeneinander</h3><p>Auf Knopfdruck zeigt die Doppelansicht links deinen Mac und rechts den Server. Ohne sie bleibt das Fenster schlicht.</p></article>
-        <article><h3>Alle Server in einer Liste</h3><p>Einmal eintragen, dann reicht ein Klick. Jeder Server hat eigene Zugangsdaten und eigene Rechte für Claude.</p></article>
-        <article><h3>Macht nach einem Abbruch weiter</h3><p>Reißt die Verbindung ab, verbindet sich AgentFTP neu und setzt bei der angefangenen Datei wieder an. Halbe Dateien bleiben nicht unter ihrem richtigen Namen auf dem Server liegen.</p></article>
-        <article><h3>SFTP, FTPS und FTP</h3><p>SFTP mit Passwort oder SSH-Schlüssel. Bei einem unbekannten Server fragt AgentFTP nach, bevor es sich anmeldet.</p></article>
-        <article><h3>Ein Protokoll für Claude</h3><p>Was Claude auf deinen Servern verändert oder überträgt, steht in einer Textdatei auf deinem Mac.</p></article>
-      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Features</h2>
+      <ul class="features">
+        <li><h3>Ziehen und ablegen</h3><p>Zieh ganze Ordner vom Finder auf den Server oder zurück auf deinen Mac.</p></li>
+        <li><h3>Mac und Server nebeneinander</h3><p>Ein Klick öffnet die Doppelansicht, in der du beide Seiten zugleich siehst.</p></li>
+        <li><h3>Alle Server in einer Liste</h3><p>Ein eingetragener Server öffnet sich mit einem Klick.</p></li>
+        <li><h3>Macht nach einem Abbruch weiter</h3><p>AgentFTP verbindet sich neu und setzt bei der angefangenen Datei wieder an.</p></li>
+        <li><h3>SFTP, FTPS und FTP</h3><p>Bei SFTP meldest du dich mit Passwort oder SSH-Schlüssel an.</p></li>
+        <li><h3>Du bestimmst, was Claude darf</h3><p>Die Rechte gelten je Server, und Claude fragt dich, bevor es etwas verändert.</p></li>
+        <li><h3>Claude kennt dein Passwort nicht</h3><p>Es bleibt im Schlüsselbund von macOS, und nur AgentFTP meldet sich damit an.</p></li>
+        <li><h3>Ein Protokoll für Claude</h3><p>Was Claude verändert oder überträgt, steht in einer Textdatei auf deinem Mac.</p></li>
+      </ul>
     </div>
   </section>
 
   <section id="faq">
     <div class="wrap">
-      <h2>Fragen.</h2>
+      <h2>Fragen</h2>
       <div class="faq">
-        <details><summary>Was kostet AgentFTP?</summary><p>Nichts. Die App ist kostenlos und quelloffen, mit der Lizenz GPL-3.0. Der Code liegt <a href="https://github.com/tbx/agentftp">auf GitHub</a>.</p></details>
-        <details><summary>Warum sollte ich dieser Software trauen?</summary><p>Du musst uns nicht einfach glauben. Der <a href="https://github.com/tbx/agentftp">Quellcode ist öffentlich</a>, jeder kann nachsehen, was die App tut, oder sie selbst bauen. Dein Passwort bleibt im Schlüsselbund von macOS, und dazwischen gibt es keinen Dienst von uns. Was noch fehlt: Apple hat die App nicht geprüft. Die Download-Datei entsteht auf unserem Mac, nicht bei GitHub. Ihre Prüfsumme steht beim <a href="https://github.com/tbx/agentftp/releases/latest">Release</a>, damit kannst du sehen, ob deine Datei dieselbe ist.</p></details>
+        <details><summary>Was kostet AgentFTP?</summary><p>AgentFTP ist kostenlos und quelloffen, mit der Lizenz GPL-3.0, und der Code liegt <a href="https://github.com/tbx/agentftp">auf GitHub</a>.</p></details>
+        <details><summary>Warum sollte ich dieser Software trauen?</summary><p>Du musst uns nicht einfach glauben, denn der <a href="https://github.com/tbx/agentftp">Quellcode ist öffentlich</a>. Jeder kann nachsehen, was die App tut, oder sie selbst bauen. Dein Passwort bleibt im Schlüsselbund von macOS, und dazwischen gibt es keinen Dienst von uns. Apple hat die App noch nicht geprüft, und die Download-Datei entsteht auf unserem eigenen Mac statt bei GitHub. Ihre Prüfsumme steht beim <a href="https://github.com/tbx/agentftp/releases/latest">Release</a>, damit kannst du sehen, ob deine Datei dieselbe ist.</p></details>
         <details><summary>Ist AgentFTP ein MCP-Server?</summary><p>Ja, beides in einem: ein FTP-Programm mit Fenster und ein MCP-Server. MCP ist die Schnittstelle, über die Claude andere Programme benutzt. Der MCP-Server läuft auf deinem Mac, du musst dafür nichts online stellen.</p></details>
         <details><summary>Wie verbinde ich Claude mit AgentFTP?</summary><p>In AgentFTP klickst du auf „In Claude installieren“ und bestätigst die Installation in der Claude-App. Für Claude Code zeigt AgentFTP den fertigen Befehl. <a href="#connect">Zu den Schritten</a></p></details>
         <details><summary>Was bekommt Claude zu sehen?</summary><p>Die Namen der freigegebenen Server, ihre Adressen und Dateilisten und die Textdateien, die es dort für dich liest. Diese Inhalte gehen an Claude wie alles, was du im Chat schickst. Das Passwort gehört nicht dazu.</p></details>
-        <details><summary>Kann Claude etwas löschen?</summary><p>Nur mit der Stufe „Alles“, und dann fragt es zweimal. Auf dem Server gibt es keinen Papierkorb. Auch wenn vorhandene Dateien ersetzt werden, kommt eine zweite Rückfrage.</p></details>
-        <details><summary>Kann Claude jede Datei von meinem Mac hochladen?</summary><p>Nein. Versteckte Dateien und der Ordner Library, in dem Programme ihre Daten ablegen, sind über AgentFTP gesperrt.</p></details>
-        <details><summary>Welchen Mac brauche ich?</summary><p>Einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. Für iPhone, iPad und Windows gibt es AgentFTP nicht.</p></details>
-        <details><summary>Welche Sprachen kann die App?</summary><p>Deutsch und Englisch. Sie folgt der Sprache deines Macs, umstellen kannst du sie im Menü AgentFTP unter „Sprache“.</p></details>
+        <details><summary>Kann Claude etwas löschen?</summary><p>Nur mit der Stufe „Alles“, und dann fragt es zweimal, weil es auf dem Server keinen Papierkorb gibt. Auch wenn vorhandene Dateien ersetzt werden, kommt eine zweite Rückfrage.</p></details>
+        <details><summary>Kann Claude jede Datei von meinem Mac hochladen?</summary><p>Nein, versteckte Dateien und der Ordner Library, in dem Programme ihre Daten ablegen, sind über AgentFTP gesperrt.</p></details>
+        <details><summary>Welchen Mac brauche ich?</summary><p>Du brauchst einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. Für iPhone, iPad und Windows gibt es AgentFTP nicht.</p></details>
+        <details><summary>Welche Sprachen kann die App?</summary><p>Die App kann Deutsch und Englisch. Sie folgt der Sprache deines Macs, umstellen kannst du sie im Menü AgentFTP unter „Sprache“.</p></details>
       </div>
     </div>
   </section>
@@ -232,8 +191,8 @@
     <div class="wrap">
       <div class="get">
         <div>
-          <h2>Hol dir AgentFTP.</h2>
-          <p class="lead">Version 0.3.0, rund 1,7 MB. Kostenlos, quelloffen und ohne Konto.</p>
+          <h2>Hol dir AgentFTP</h2>
+          <p class="lead">Version 0.3.0 ist rund 1,7 MB groß, kostenlos und quelloffen und läuft ohne Konto.</p>
           <p class="muted need">Du brauchst einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 oder neuer. AgentFTP ist eine frühe Version, heb dir also eine Sicherung deiner Website auf.</p>
         </div>
         <a class="button" href="https://github.com/tbx/agentftp/releases/latest/download/AgentFTP.dmg" data-download>Download für Mac</a>
@@ -241,20 +200,20 @@
       <p class="started" id="started" role="status" data-text="Der Download startet. Danach kommen diese vier Schritte."></p>
       <ol class="steps">
         <li><div class="art" aria-hidden="true"><span class="app"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>AgentFTP</b></span><i class="to"></i><span class="app"><i class="folder"></i><b>Programme</b></span></div><h3>In „Programme“ ziehen</h3><p>Öffne AgentFTP.dmg im Ordner „Downloads“. Zieh im Fenster AgentFTP auf „Programme“.</p></li>
-        <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>Apple kann AgentFTP nicht prüfen</b><i></i><i></i><u class="hit">Fertig</u><u></u></div></div><h3>Einmal öffnen</h3><p>macOS meldet, dass es AgentFTP nicht prüfen kann. Klick auf „Fertig“, nicht auf den Papierkorb.</p></li>
+        <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>Apple kann AgentFTP nicht prüfen</b><i></i><i></i><u class="hit">Fertig</u><u></u></div></div><h3>Einmal öffnen</h3><p>macOS meldet, dass es AgentFTP nicht prüfen kann. Klick auf „Fertig“ und leg die App nicht in den Papierkorb.</p></li>
         <li><div class="art" aria-hidden="true"><div class="box row"><b>Sicherheit</b><i></i><i></i><u class="hit">Dennoch öffnen</u></div></div><h3>Erlauben</h3><p>Geh in den Systemeinstellungen zu „Datenschutz &amp; Sicherheit“ und scroll nach unten zu „Sicherheit“. Klick auf „Dennoch öffnen“.</p></li>
         <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><em>••••••••</em><u class="hit">Öffnen</u></div></div><h3>Bestätigen</h3><p>Bestätige mit deinem Anmeldepasswort. Ab jetzt öffnet AgentFTP mit einem Doppelklick.</p></li>
       </ol>
-      <div class="why"><h3>Warum warnt macOS?</h3><p>Apple prüft nur Apps von Entwicklern mit einem bezahlten Jahreskonto, und das hat AgentFTP noch nicht. Deshalb hält macOS die App beim ersten Mal an, und nach einem Update wieder. Der Knopf in den Einstellungen ist nur etwa eine Stunde da, nachdem du die App öffnen wolltest. Wenn du lieber erst nachsiehst: <a href="https://github.com/tbx/agentftp">Der Quellcode liegt auf GitHub</a>.</p><p>Danach: <a href="#connect">So kommt AgentFTP zu Claude</a>.</p></div>
+      <div class="why"><h3>Warum warnt macOS?</h3><p>Apple prüft nur Apps von Entwicklern mit einem bezahlten Jahreskonto, und das hat AgentFTP noch nicht. Deshalb hält macOS die App beim ersten Mal an, und nach einem Update wieder. Der Knopf in den Einstellungen ist nur etwa eine Stunde da, nachdem du die App öffnen wolltest. Wenn du lieber erst nachsehen willst, findest du <a href="https://github.com/tbx/agentftp">den Quellcode auf GitHub</a>.</p><p>Danach: <a href="#connect">So kommt AgentFTP zu Claude</a>.</p></div>
       <p class="note">Die Bilder sind nachgestellt. In macOS kann es etwas anders aussehen.</p>
     </div>
   </section>
   <section id="connect">
     <div class="wrap">
-      <h2>So kommt AgentFTP zu Claude.</h2>
-      <p class="lead">Ein paar Klicks, direkt in der App. Du brauchst die Claude-App auf demselben Mac.</p>
+      <h2>So kommt AgentFTP zu Claude</h2>
+      <p class="lead">Dafür reichen ein paar Klicks in AgentFTP, und du brauchst die Claude-App auf demselben Mac.</p>
       <ol class="steps">
-        <li><div class="art" aria-hidden="true"><div class="box row"><b>Meine Website</b><i></i><b>Claude darf</b><u class="hit">Lesen und hochladen</u></div></div><h3>Server anlegen</h3><p>Klick in AgentFTP auf „Neuer Server“ und trag deinen Zugang ein. Bei „Claude darf“ wählst du, was Claude dort tun darf. Neue Server sind gesperrt.</p></li>
+        <li><div class="art" aria-hidden="true"><div class="box row"><b>Meine Website</b><i></i><b>Claude darf</b><u class="hit">Lesen und hochladen</u></div></div><h3>Server anlegen</h3><p>Klick in AgentFTP auf „Neuer Server“ und trag deinen Zugang ein. Neue Server sind gesperrt, wähl also bei „Claude darf“, was Claude dort tun darf.</p></li>
         <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>Mit Claude verbinden</b><i></i><i></i><u class="hit">In Claude installieren</u></div></div><h3>Claude verbinden</h3><p>Klick unten links auf „Mit Claude verbinden“ und dann auf „In Claude installieren“.</p></li>
         <li><div class="art" aria-hidden="true"><div class="box"><img src="../images/app-symbol.svg" alt="" width="44" height="44"><b>AgentFTP installieren?</b><i></i><i></i><u class="hit">Installieren</u></div></div><h3>In Claude bestätigen</h3><p>Die Claude-App öffnet sich und fragt, ob du AgentFTP installieren willst. Bestätige das dort.</p></li>
         <li><div class="art talk" aria-hidden="true"><span class="me">Lade den Ordner Sommerfest hoch.</span><span class="claude">Nach „Meine Website“, in /fotos?</span></div><h3>Claude sagen, was es tun soll</h3><p>Schreib es einfach in den Chat. Vor dem Hochladen fragt Claude dich, ob Server und Ordner stimmen.</p></li>

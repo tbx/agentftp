@@ -16,6 +16,8 @@
     }
   });
   addEventListener('click', (e) => {
+    // A link in the burger menu closes it, also when it leads to a section of the same page.
+    e.target.closest?.('nav:popover-open a')?.closest('nav').hidePopover();
     const link = e.target.closest?.('a[data-lang]');
     if (link) try { localStorage.setItem(key, link.dataset.lang); } catch {}
   });

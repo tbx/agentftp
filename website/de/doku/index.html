@@ -19,12 +19,18 @@
 <meta property="og:url" content="https://leingruber.com/agentftp/de/doku/">
 <meta property="og:title" content="AgentFTP einrichten und benutzen">
 <meta property="og:description" content="AgentFTP auf dem Mac installieren, Server anlegen, mit Claude verbinden und festlegen, was Claude auf jedem Server darf. Mit Hilfe bei Problemen.">
-<meta property="og:image" content="https://leingruber.com/agentftp/images/teilen.jpg">
+<meta property="og:image" content="https://leingruber.com/agentftp/images/vorschau.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentFTP, FTP-Programm für den Mac. Daneben das Programmfenster mit einem Ordner voller Fotos.">
+<meta property="og:image:alt" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen. Fotos und HTML-Dateien fliegen über einen dunklen Hintergrund.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgentFTP einrichten und benutzen">
+<meta name="twitter:description" content="AgentFTP auf dem Mac installieren, Server anlegen, mit Claude verbinden und festlegen, was Claude auf jedem Server darf. Mit Hilfe bei Problemen.">
+<meta name="twitter:image" content="https://leingruber.com/agentftp/images/vorschau.jpg">
+<meta name="twitter:image:alt" content="AgentFTP: FTP-Programm für Agenten und auch für Menschen. Fotos und HTML-Dateien fliegen über einen dunklen Hintergrund.">
+<meta name="twitter:site" content="@tbx">
+<meta name="twitter:creator" content="@tbx">
 <link rel="preload" href="../../fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../../images/app-symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
@@ -53,7 +59,7 @@
     "en",
     "de"
    ],
-   "image": "https://leingruber.com/agentftp/images/teilen.jpg",
+   "image": "https://leingruber.com/agentftp/images/vorschau.jpg",
    "screenshot": [
     "https://leingruber.com/agentftp/images/app-hell.webp",
     "https://leingruber.com/agentftp/images/doppelansicht-hell.webp"
@@ -123,14 +129,14 @@
 <header>
   <div class="wrap">
     <a class="logo" href="../"><img src="../../images/app-symbol.svg" alt="" width="40" height="40">AgentFTP</a>
-    <nav aria-label="Seiten">
-      <a class="wide" href="../#access">Was Claude darf</a>
-      <a class="wide" href="../#features">Funktionen</a>
+    <nav id="menu" popover aria-label="Seiten">
+      <a href="../#features">Features</a>
       <a href="./">Doku</a>
-      <a class="wide" href="../#download">Download</a>
-      <a class="wide" href="../#connect">Einrichten</a>
-      <span class="lang"><a href="../../docs/" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a><b aria-current="true">DE</b></span>
+      <a href="../#download">Download</a>
+      <a href="../#connect">Einrichten</a>
     </nav>
+    <span class="lang"><a href="../../docs/" hreflang="en" lang="en" data-lang="en" aria-label="English">EN</a><b aria-current="true">DE</b></span>
+    <button class="burger" type="button" popovertarget="menu" aria-label="Menü"><i></i></button>
   </div>
 </header>
 
@@ -185,9 +191,9 @@
         <p>Bei SFTP fragt AgentFTP „Ist das dein Server?“ und zeigt einen Fingerabdruck. Viele Anbieter zeigen ihn im Kundenbereich. Stimmt er überein, klick auf „Vertrauen und verbinden“.</p>
         <h3>Welche Verbindung?</h3>
         <table>
-          <tr><th scope="row">SFTP</th><td>Verschlüsselt. Nimm das, wenn dein Anbieter es kann. Anmeldung mit Passwort oder SSH-Schlüssel.</td></tr>
-          <tr><th scope="row">FTPS</th><td>Verschlüsselt. Die zweite Wahl.</td></tr>
-          <tr><th scope="row">FTP</th><td>Nicht verschlüsselt. Passwort und Dateien sind unterwegs lesbar.</td></tr>
+          <tr><th scope="row">SFTP</th><td>Verschlüsselt und die beste Wahl, wenn dein Anbieter es kann. Du meldest dich mit Passwort oder SSH-Schlüssel an.</td></tr>
+          <tr><th scope="row">FTPS</th><td>Verschlüsselt und die zweite Wahl.</td></tr>
+          <tr><th scope="row">FTP</th><td>Nicht verschlüsselt, Passwort und Dateien sind also unterwegs lesbar.</td></tr>
         </table>
       </section>
 
@@ -208,7 +214,7 @@
         <p>Gibt es auf dem Mac schon eine Datei mit dem Namen, bekommt die neue eine Zahl dazu. Auf dem Mac umbenennen und löschen kannst du weiter im Finder.</p>
         <h3>Abbrüche und Löschen</h3>
         <p>Reißt die Verbindung ab, versucht AgentFTP etwa eine Minute lang, sich neu zu verbinden, und überträgt die angefangene Datei noch einmal. Klappt das nicht, lade den Ordner später erneut hoch und wähl „Vorhandene überspringen“.</p>
-        <p>Gelöschtes ist auf dem Server sofort weg. Einen Papierkorb gibt es dort nicht.</p>
+        <p>Gelöschtes ist auf dem Server sofort weg, weil es dort keinen Papierkorb gibt.</p>
       </section>
 
       <section id="claude">
@@ -237,7 +243,7 @@
         <h2>Rechte</h2>
         <p>Die Rechte gelten für jeden Server einzeln. Ein neuer Server steht auf „Kein Zugriff“.</p>
         <table>
-          <tr><th scope="row">Kein Zugriff</th><td>Claude sieht den Server nicht. Es erfährt nur, wie viele gesperrte Server es gibt.</td></tr>
+          <tr><th scope="row">Kein Zugriff</th><td>Claude sieht den Server nicht und erfährt nur, wie viele gesperrte Server es gibt.</td></tr>
           <tr><th scope="row">Nur lesen</th><td>Ordner ansehen, Textdateien lesen, Dateien auf deinen Mac laden.</td></tr>
           <tr><th scope="row">Lesen und hochladen</th><td>Dazu hochladen, Ordner anlegen und vorhandene Dateien ersetzen.</td></tr>
           <tr><th scope="row">Alles, auch verschieben und löschen</th><td>Dazu umbenennen, verschieben und löschen.</td></tr>
@@ -258,8 +264,8 @@
         </table>
         <p>Die Rückfrage erscheint in Claude, je nach Programm auf eine von zwei Arten:</p>
         <ul>
-          <li><strong>Als Formular mit Knöpfen.</strong> Claude kann es nicht selbst beantworten. Beim Hochladen kannst du darin den Ordner ändern.</li>
-          <li><strong>Als Frage im Chat.</strong> Claude soll auf deine Antwort warten. Ob das Ja wirklich von dir kam, kann AgentFTP hier nicht prüfen.</li>
+          <li><strong>Als Formular mit Knöpfen</strong>, das Claude nicht selbst beantworten kann. Beim Hochladen kannst du darin den Ordner ändern.</li>
+          <li><strong>Als Frage im Chat</strong>, bei der Claude auf deine Antwort warten soll. Ob das Ja wirklich von dir kam, kann AgentFTP hier nicht prüfen.</li>
         </ul>
         <p class="warn">Verlass dich deshalb bei wichtigen Servern auf die Rechte. Was dort nicht freigegeben ist, kann Claude über AgentFTP nicht tun. Und behalte eine Sicherung deiner Website.</p>
         <h3>Protokoll</h3>
